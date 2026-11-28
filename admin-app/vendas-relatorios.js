@@ -77,6 +77,9 @@ async function generateTrio(cat,rt,day,type){
 async function generate(){const cat=$('asrCat').selectedOptions[0],rt=$('asrRoute').value,day=$('asrDay').value,type=$('asrType').value;if(!cat)return;$('asrGenerate').disabled=true;$('asrCsv').disabled=$('asrPrint').disabled=true;$('asrResults').innerHTML='';$('asrStatus').textContent='Conferindo base de visitas e vendas...';try{
  if(isTrioSelected()){
    rows=await generateTrio(cat,rt,day,type);
+ }else if(N(cat.textContent).includes('RECOMPRA B2B')&&type==='FALTAS'){
+   const data=await request({action:'recompra_pending_report',token:auth(),rota:rt,dia:day});
+   rows=(data.rows||[]).map(x=>({rota:x.rota,pv:x.pv,razao:x.razao,dias:x.dias||'',situacao:x.situacao||'FALTA 2ª COMPRA',falta:x.falta||''}));
  }else{
    const scheduleRows=await schedule(),routes=rt==='TODAS'?[...new Set(scheduleRows.map(x=>String(x.Rota||'').trim()))]:[rt];
    const views=await Promise.all(routes.map(async rota=>({rota,data:await request({action:'consultor_view',token:auth(),rota})})));
