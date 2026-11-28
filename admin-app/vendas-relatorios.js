@@ -81,8 +81,18 @@ async function generate(){const cat=$('asrCat').selectedOptions[0],rt=$('asrRout
    const scheduleRows=await schedule(),routes=rt==='TODAS'?[...new Set(scheduleRows.map(x=>String(x.Rota||'').trim()))]:[rt];
    const views=await Promise.all(routes.map(async rota=>({rota,data:await request({action:'consultor_view',token:auth(),rota})})));
    const sold=new Map();
-   for(const v of views){const res=(v.data.resultados||[]).find(x=>N(x.nome)===N(cat.textContent));if(!res)continue;for(const c of res.clientes||[]){const pv=String(c.cliente||c.pv||'').trim();if(!pv)continue;const complete=c.completo!==false&&!(Number(c.faltam)>0);sold.set(key(v.rota,pv),{complete,missing:(c.grupos||[]).filter(g=>!g.vendido).map(g=>String(g.nome||g.descricao||'Grupo '+g.grupo)).join(', ')})}}
-   rows=scheduleRows.filter(x=>(rt==='TODAS'||String(x.Rota).trim()===rt)&&(day==='TODOS'?visitDays(x).length:visitDays(x).includes(day))).map(x=>{const rota=String(x.Rota).trim(),pv=String(x.Cliente).trim(),ss=sold.get(key(rota,pv)),complete=!!ss?.complete;return{rota,pv,razao:String(x['Razão Social']||'').trim(),dias:visitDays(x).join(', '),situacao:complete?'REALIZADO':ss?'PARCIAL':'NÃO COMPROU',falta:complete?'':ss?.missing||cat.textContent.trim()}}).filter(x=>type==='TODOS'||(type==='REALIZADOS'?x.situacao==='REALIZADO':x.situacao!=='REALIZADO')).sort((a,b)=>a.rota.localeCompare(b.rota)||a.razao.localeCompare(b.razao,'pt-BR'));
+   for(const v of views){const res=(v.data.resultados||[]).find(x=>N(x.nome)===N(cat.textContent));if(!res)continue;for(const c of res.clientes||[]){const pv=String(c.cliente||c.pv||'').trim();if(!pv)continue;const complete=c.completo!==false&&!(Number(c.faltam)>0);sold.set(key(v.rota,pv),{complete,compras:Number(c.compras||0),datas:Array.isArray(c.datas)?c.datas:[],missing:(c.grupos||[]).filter(g=>!g.vendido).map(g=>String(g.nome||g.descricao||'Grupo '+g.grupo)).join(', ')})}}
+   const recompra=N(cat.textContent).includes('RECOMPRA');
+   rows=scheduleRows.filter(x=>(rt==='TODAS'||String(x.Rota).trim()===rt)&&(day==='TODOS'?visitDays(x).length:visitDays(x).includes(day))).map(x=>{
+     const rota=String(x.Rota).trim(),pv=String(x.Cliente).trim(),ss=sold.get(key(rota,pv)),complete=!!ss?.complete,compras=Number(ss?.compras||0),primeira=Array.isArray(ss?.datas)&&ss.datas.length?String(ss.datas[0]):'';
+     const primeiraFmt=primeira?primeira.split('-').reverse().join('/'):'';
+     return{rota,pv,razao:String(x['Razão Social']||'').trim(),dias:visitDays(x).join(', '),situacao:complete?'REALIZADO':ss?'PARCIAL':'NÃO COMPROU',compras,primeira_compra:primeira,falta:complete?'':(recompra&&compras===1?('1ª compra: '+(primeiraFmt||'data não identificada')+' • falta a 2ª compra'):(ss?.missing||cat.textContent.trim()))}
+   }).filter(x=>{
+     if(type==='TODOS')return true;
+     if(type==='REALIZADOS')return x.situacao==='REALIZADO';
+     if(recompra)return x.compras===1;
+     return x.situacao!=='REALIZADO';
+   }).sort((a,b)=>a.rota.localeCompare(b.rota)||a.razao.localeCompare(b.razao,'pt-BR'));
  }
  last=[...rows];
  const done=rows.filter(x=>x.situacao==='REALIZADO').length;
