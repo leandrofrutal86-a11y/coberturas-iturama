@@ -7,6 +7,7 @@ const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim
 const n=v=>Number(v||0);const money=v=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(n(v));const metric=(item,v)=>String(item?.tipo_regra||'')==='faturamento'?money(v):String(n(v));
 const ALLOWED=new Set(['visao da equipe','atualizar vendas','atualizar base de clientes','coberturas por dia','acoes vigentes','contratos','relatorios','premiacoes de incentivos']);
 
+function officialLinksMarkup(){const links=getDash()?.links_oficiais||[];return links.length?'<section class="acvOfficial"><div class="acvOfficialHead"><div class="acvOfficialIcon">🔗</div><div><b>Links oficiais</b><small>Acesse os canais oficiais da equipe</small></div></div><div class="acvOfficialLinks">'+links.filter(x=>x.ativo!==false&&/^https?:\/\//i.test(x.url)).map(x=>'<a class="acvOfficialLink" href="'+E(x.url)+'" target="_blank" rel="noopener noreferrer"><span>'+E(x.icone||'🔗')+' '+E(x.nome)+'</span><span>›</span></a>').join('')+'</div></section>':''}
 function getDash(){try{return w.eval('dash')}catch{try{return typeof dash!=='undefined'?dash:null}catch{return null}}}
 function isB2BName(v){const s=norm(v);return s==='compra b2b'||s==='recompra b2b'}
 const b2bStable={team:new Map(),routes:new Map()};
