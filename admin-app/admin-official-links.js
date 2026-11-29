@@ -3,8 +3,8 @@
 const d=document,API='https://harlrfhukjvhpufwhtep.supabase.co/functions/v1/admin-config-api';
 const ICONS=['🔗','🎯','📱','💻','🏆','📣','📄','🛒','🍺','🥤','🧮','📊','📈','💡','⭐','🚀','🎁','💰','📚','☎️','🌐','✅','🔥','⚡','🎮','🧾','🏪','📍','🎉','🥇'];
 const E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let links=[],editing=null;
-function token(){try{return sessionStorage.getItem('admToken')||''}catch{return''}}
+let links=[],editing=null,loaded=false,pending=false;
+function token(){try{const w=d.querySelector('iframe')?.contentWindow;return w?.eval('typeof token!=="undefined"?token:""')||w?.sessionStorage.getItem('admToken')||sessionStorage.getItem('admToken')||''}catch{return sessionStorage.getItem('admToken')||''}}
 async function post(body){
  const r=await fetch(API,{method:'POST',mode:'cors',cache:'no-store',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({...body,token:token()})});
  const j=await r.json().catch(()=>({}));if(!r.ok||j.error)throw Error(j.error||'Falha ao atualizar links');return j
@@ -44,7 +44,7 @@ function render(){
  const box=d.getElementById('aolList');if(!box)return;
  box.innerHTML=links.length?links.map(x=>`<div class="aolItem"><div class="aolIcon">${E(x.icone||'🔗')}</div><div class="aolText"><b>${E(x.nome)} ${x.ativo===false?'<span style="color:#b9141b">(inativo)</span>':''}</b><small>${E(x.url)}</small><small>Ordem: ${Number(x.ordem||0)}</small></div><div class="aolBtns"><button class="aolEdit" data-edit="${x.id}">Editar</button><button class="aolDel" data-del="${x.id}">Excluir</button></div></div>`).join(''):'<div style="padding:20px;text-align:center;color:#687987">Nenhum link cadastrado.</div>';
  box.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>edit(links.find(x=>String(x.id)===String(b.dataset.edit))));
- box.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!confirm('Excluir este link oficial?'))return;try{const j=await post({action:'delete_official_link',id:Number(b.dataset.del)});links=j.links||[];render();syncLegacy();status('Link excluído.',true)}catch(e){status(e.message,false)}})
+ box.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!confirm('Excluir este link oficial?'))return;try{const j=await post({action:'delete_official_link',id:Number(b.dataset.del)});links=j.links||[];loaded=true;render();syncLegacy();status('Link excluído.',true)}catch(e){status(e.message,false)}})
 }
 function status(t,ok){const el=d.getElementById('aolStatus');if(!el)return;el.textContent=t||'';el.className='aolStatus '+(ok?'ok':'bad')}
 async function load(){const j=await post({action:'list_official_links'});links=j.links||[];render();syncLegacy()}
@@ -57,6 +57,9 @@ async function save(){
 function syncLegacy(){
  const fr=d.querySelector('iframe');const doc=fr?.contentDocument;if(!doc)return;
  const host=doc.getElementById('admOfficialLinksDynamic');if(!host)return;
+ const home=doc.getElementById('cokeHome'),box=host.closest('.box');if(!home||!box)return;
+ if(box.parentElement!==home){const first=home.firstElementChild;if(first)first.after(box);else home.appendChild(box)}
+ if(!loaded){if(!pending&&token()){pending=true;post({action:'list_official_links'}).then(j=>{links=j.links||[];loaded=true;syncLegacy()}).catch(()=>{}).finally(()=>{pending=false})}return}
  const active=links.filter(x=>x.ativo!==false).sort((a,b)=>Number(a.ordem||999)-Number(b.ordem||999));
  host.innerHTML=active.map(x=>'<a href="'+E(x.url)+'" target="_blank" rel="noopener noreferrer" style="text-decoration:none;background:#d80712;color:#fff;border-radius:10px;padding:10px 12px;font-weight:800">'+E(x.icone||'🔗')+' '+E(x.nome)+' ›</a>').join('');
 }
