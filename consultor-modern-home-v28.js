@@ -2,7 +2,7 @@
 'use strict';
 const Q=s=>document.querySelector(s),QA=s=>[...document.querySelectorAll(s)];
 const E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const num=v=>Number(v||0);
+const num=v=>Number(v||0);const money=v=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(num(v));const metric=(item,v)=>String(item?.tipo_regra||'')==='faturamento'?money(v):String(num(v));
 function D(){try{return typeof DATA!=='undefined'?DATA:null}catch{return null}}
 
 function productMeta(item){
