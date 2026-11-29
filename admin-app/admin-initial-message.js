@@ -1,6 +1,19 @@
 (()=>{const d=document,$=id=>d.getElementById(id),API='https://harlrfhukjvhpufwhtep.supabase.co/functions/v1/admin-config-api';
 const E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-async function post(body){const token=sessionStorage.getItem('admToken')||'';const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,token})});const j=await r.json().catch(()=>({}));if(!r.ok||j.error)throw Error(j.error||'Falha ao salvar');return j}
+function activeAdminToken(){
+ let t='';
+ try{if(typeof token!=='undefined'&&token)t=String(token)}catch{}
+ if(!t)try{t=String(sessionStorage.getItem('admToken')||'')}catch{}
+ if(!t)try{t=String(parent?.sessionStorage?.getItem('admToken')||'')}catch{}
+ return t
+}
+async function post(body){
+ const t=activeAdminToken();
+ const r=await fetch(API+'?v='+Date.now(),{method:'POST',mode:'cors',cache:'no-store',credentials:'omit',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({...body,token:t})});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok||j.error)throw Error(j.error||'Falha ao salvar');
+ return j
+}
 function css(){if($('admInitialMessageStyle'))return;const s=d.createElement('style');s.id='admInitialMessageStyle';s.textContent=`
 #aimOverlay{display:none;position:fixed;inset:0;z-index:36000;background:#0009;padding:12px;align-items:center;justify-content:center}
 #aimOverlay.open{display:flex}#aimSheet{width:min(920px,100%);max-height:calc(100dvh - 24px);overflow:auto;background:#f4f6f8;border-radius:20px;box-shadow:0 20px 60px #0005}
@@ -18,11 +31,30 @@ function css(){if($('admInitialMessageStyle'))return;const s=d.createElement('st
 .aimPreviewBox{width:min(650px,100%);max-height:90dvh;overflow:auto;background:#fff;border-radius:20px;padding:20px;box-shadow:0 20px 60px #0006}.aimPreviewIcon{width:64px;height:64px;border-radius:50%;background:#e30613;color:#fff;display:grid;place-items:center;font-size:31px;margin:0 auto 10px}.aimPreviewBox h2{text-align:center;margin:0 0 12px}.aimPreviewContent{font-size:15px;line-height:1.5}.aimPreviewClose{width:100%;margin-top:14px;border:0;border-radius:10px;background:#202020;color:#fff;padding:11px;font-weight:900}
 @media(max-width:650px){#aimOverlay{padding:0}#aimSheet{width:100%;height:100dvh;max-height:100dvh;border-radius:0}.aimTop h2{font-size:18px}.aimTop small{font-size:10px}.aimBody{padding:10px 8px 80px}#aimEditor{min-height:330px;font-size:14px}.aimActions{display:grid;grid-template-columns:1fr}.aimActions button{width:100%}}
 `;d.head.appendChild(s)}
-function ensure(){css();let ov=$('aimOverlay');if(ov)return ov;ov=d.createElement('div');ov.id='aimOverlay';ov.innerHTML=`<div id="aimSheet"><div class="aimTop"><div><h2>💬 Mensagem Inicial</h2><small>Mensagem exibida aos consultores ao entrar no aplicativo</small></div><button type="button" class="aimClose" id="aimClose">Fechar</button></div><div class="aimBody"><div class="aimCard"><div class="aimSwitch"><input id="aimActive" type="checkbox"><div><b>Exibir mensagem ao entrar</b><small>Desative quando não quiser mostrar nenhuma mensagem.</small></div></div><div class="aimSwitch"><input id="aimShowCoverage" type="checkbox"><div><b>Mostrar Coberturas por Dia depois da mensagem</b><small>Ao tocar em “Entendi”, o consultor verá o resultado das coberturas do dia anterior.</small></div></div><div class="aimField"><label>TÍTULO DA MENSAGEM</label><input id="aimTitle" type="text" maxlength="120" value="Mensagem do Dia"></div><div class="aimField"><label>CONTEÚDO DA MENSAGEM</label><div class="aimToolbar"><button type="button" data-cmd="bold" title="Negrito"><b>B</b></button><button type="button" data-cmd="italic" title="Itálico"><i>I</i></button><button type="button" data-cmd="underline" title="Sublinhado"><u>U</u></button><button type="button" data-cmd="insertUnorderedList" title="Lista">•≡</button><button type="button" data-cmd="insertOrderedList" title="Lista numerada">1≡</button><input id="aimColor" type="color" value="#e30613" title="Cor do texto"></div><div id="aimEditor" contenteditable="true" spellcheck="true"></div><div id="aimCount" class="aimCount">0 caracteres</div></div><div class="aimActions"><button type="button" id="aimPreview" class="aimPreview">👁 Visualizar</button><button type="button" id="aimSave" class="aimSave">💾 Salvar</button><button type="button" id="aimDisable" class="aimDisable">⊘ Desativar</button></div><div id="aimStatus" class="aimStatus"></div></div></div></div>`;d.body.appendChild(ov);
+function ensure(){css();let ov=$('aimOverlay');if(ov)return ov;ov=d.createElement('div');ov.id='aimOverlay';ov.innerHTML=`<div id="aimSheet"><div class="aimTop"><div><h2>💬 Mensagem Inicial</h2><small>Mensagem exibida aos consultores ao entrar no aplicativo</small></div><button type="button" class="aimClose" id="aimClose">Fechar</button></div><div class="aimBody"><div class="aimCard"><div class="aimSwitch"><input id="aimActive" type="checkbox"><div><b>Exibir mensagem ao entrar</b><small>Desative quando não quiser mostrar nenhuma mensagem.</small></div></div><div class="aimSwitch"><input id="aimShowCoverage" type="checkbox"><div><b>Mostrar Coberturas por Dia depois da mensagem</b><small>Ao tocar em “Entendi”, o consultor verá o resultado das coberturas do dia anterior.</small></div></div><div class="aimField"><label>TÍTULO DA MENSAGEM</label><input id="aimTitle" type="text" maxlength="120" value="Mensagem do Dia"></div><div class="aimField"><label>CONTEÚDO DA MENSAGEM</label><div class="aimToolbar"><button type="button" data-cmd="bold" title="Negrito"><b>B</b></button><button type="button" data-cmd="italic" title="Itálico"><i>I</i></button><button type="button" data-cmd="underline" title="Sublinhado"><u>U</u></button><button type="button" data-cmd="insertUnorderedList" title="Lista">•≡</button><button type="button" data-cmd="insertOrderedList" title="Lista numerada">1≡</button><button type="button" id="aimLink" title="Adicionar link" aria-label="Adicionar link">🔗</button><input id="aimColor" type="color" value="#e30613" title="Cor do texto"></div><div id="aimEditor" contenteditable="true" spellcheck="true"></div><div id="aimCount" class="aimCount">0 caracteres</div></div><div class="aimActions"><button type="button" id="aimPreview" class="aimPreview">👁 Visualizar</button><button type="button" id="aimSave" class="aimSave">💾 Salvar</button><button type="button" id="aimDisable" class="aimDisable">⊘ Desativar</button></div><div id="aimStatus" class="aimStatus"></div></div></div></div>`;d.body.appendChild(ov);
  const pv=d.createElement('div');pv.id='aimPreviewOverlay';pv.innerHTML='<div class="aimPreviewBox"><div class="aimPreviewIcon">📣</div><h2 id="aimPreviewTitle"></h2><div id="aimPreviewContent" class="aimPreviewContent"></div><button type="button" id="aimPreviewClose" class="aimPreviewClose">Fechar prévia</button></div>';d.body.appendChild(pv);
  $('aimClose').onclick=()=>ov.classList.remove('open');ov.onclick=e=>{if(e.target===ov)ov.classList.remove('open')};$('aimPreviewClose').onclick=()=>pv.classList.remove('open');pv.onclick=e=>{if(e.target===pv)pv.classList.remove('open')};
- d.querySelectorAll('.aimToolbar button').forEach(b=>b.onclick=()=>{d.execCommand(b.dataset.cmd,false);$('aimEditor').focus()});$('aimColor').oninput=e=>{d.execCommand('foreColor',false,e.target.value);$('aimEditor').focus()};$('aimEditor').oninput=count;$('aimPreview').onclick=preview;$('aimSave').onclick=save;$('aimDisable').onclick=disable;return ov}
+ d.querySelectorAll('.aimToolbar button[data-cmd]').forEach(b=>b.onclick=()=>{d.execCommand(b.dataset.cmd,false);$('aimEditor').focus()});$('aimLink').onclick=addLink;$('aimColor').oninput=e=>{d.execCommand('foreColor',false,e.target.value);$('aimEditor').focus()};$('aimEditor').oninput=count;$('aimPreview').onclick=preview;$('aimSave').onclick=save;$('aimDisable').onclick=disable;return ov}
 function count(){const n=String($('aimEditor')?.innerText||'').length;if($('aimCount'))$('aimCount').textContent=n+' caracteres'}
+function addLink(){
+ const ed=$('aimEditor');if(!ed)return;
+ ed.focus();
+ const sel=window.getSelection();let range=null;
+ if(sel&&sel.rangeCount){const r=sel.getRangeAt(0);if(ed.contains(r.commonAncestorContainer))range=r.cloneRange()}
+ const raw=prompt('Cole o link que deseja adicionar:','https://');
+ if(raw===null)return;
+ let url=String(raw||'').trim();if(!url)return;
+ if(!/^https?:\/\//i.test(url))url='https://'+url;
+ try{new URL(url)}catch{const st=$('aimStatus');st.className='aimStatus bad';st.textContent='Link inválido. Confira o endereço e tente novamente.';return}
+ if(!range){range=d.createRange();range.selectNodeContents(ed);range.collapse(false)}
+ const a=d.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';
+ if(range.collapsed)a.textContent=url;
+ else{const frag=range.extractContents();a.appendChild(frag)}
+ range.insertNode(a);
+ const after=d.createRange();after.setStartAfter(a);after.collapse(true);
+ if(sel){sel.removeAllRanges();sel.addRange(after)}
+ count()
+}
 async function open(){const ov=ensure();ov.classList.add('open');$('aimStatus').textContent='Carregando...';$('aimStatus').className='aimStatus';try{const j=await post({action:'get_initial_message'}),m=j.mensagem||{};$('aimActive').checked=!!m.ativo;$('aimShowCoverage').checked=m.mostrar_coberturas_dia!==false;$('aimTitle').value=m.titulo||'Mensagem do Dia';$('aimEditor').innerHTML=m.conteudo_html||'';count();$('aimStatus').textContent=''}catch(e){$('aimStatus').className='aimStatus bad';$('aimStatus').textContent=e.message}}
 function preview(){$('aimPreviewTitle').textContent=$('aimTitle').value.trim()||'Mensagem do Dia';$('aimPreviewContent').innerHTML=$('aimEditor').innerHTML;$('aimPreviewOverlay').classList.add('open')}
 async function save(){const st=$('aimStatus');st.className='aimStatus';st.textContent='Salvando...';try{await post({action:'save_initial_message',ativo:$('aimActive').checked,mostrar_coberturas_dia:$('aimShowCoverage').checked,titulo:$('aimTitle').value,conteudo_html:$('aimEditor').innerHTML});st.className='aimStatus ok';st.textContent=$('aimActive').checked?('Mensagem salva e ativada.'+($('aimShowCoverage').checked?' Coberturas por Dia aparecerão depois da mensagem.':' Coberturas por Dia não aparecerão automaticamente.')):'Mensagem salva, mas está desativada.'}catch(e){st.className='aimStatus bad';st.textContent=e.message}}
