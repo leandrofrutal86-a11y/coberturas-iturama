@@ -630,8 +630,7 @@ function renderRevenue(){
  const route=$('#acvRoute')?.value||'TEAM',body=$('#acvRevenueBody'),section=$('#acvRevenueSection');if(!body||!section)return;
  const rows=resultRows(route).filter(x=>x.tipo_regra==='faturamento');
  section.hidden=!rows.length;if(!rows.length){body.innerHTML='';return}
- const totalMeta=rows.reduce((a,x)=>a+n(x.meta),0),totalReal=rows.reduce((a,x)=>a+n(x.realizado),0),totalFalta=Math.max(totalMeta-totalReal,0),pct=totalMeta?Math.round(totalReal/totalMeta*100):0;
- body.innerHTML='<div class="acvTableWrap"><table class="acvTable"><thead><tr><th>Categoria de faturamento</th><th>Meta</th><th>Realizado</th><th>Falta</th><th>%</th></tr></thead><tbody>'+rows.map(x=>{const ok=n(x.meta)>0&&n(x.realizado)>=n(x.meta),cls=ok?'good':'bad';return '<tr><td>'+E(x.nome)+'</td><td>'+money(x.meta)+'</td><td class="'+cls+'">'+money(x.realizado)+'</td><td class="'+cls+'">'+money(x.falta)+'</td><td class="'+cls+'">'+n(x.percentual)+'%</td></tr>'}).join('')+'<tr style="font-weight:950;background:#f7fafc"><td>TOTAL</td><td>'+money(totalMeta)+'</td><td>'+money(totalReal)+'</td><td>'+money(totalFalta)+'</td><td>'+pct+'%</td></tr></tbody></table></div>';
+ body.innerHTML='<div class="acvTableWrap"><table class="acvTable"><thead><tr><th>Categoria de faturamento</th><th>Meta</th><th>Realizado</th><th>Falta</th><th>%</th></tr></thead><tbody>'+rows.map(x=>{const ok=n(x.meta)>0&&n(x.realizado)>=n(x.meta),cls=ok?'good':'bad';return '<tr><td>'+E(x.nome)+'</td><td>'+money(x.meta)+'</td><td class="'+cls+'">'+money(x.realizado)+'</td><td class="'+cls+'">'+money(x.falta)+'</td><td class="'+cls+'">'+n(x.percentual)+'%</td></tr>'}).join('')+'</tbody></table></div>';
 }
 function sweep(){
  css();d.getElementById('admQuickNav')?.remove();d.getElementById('admQuickOverlay')?.remove();patchHome();patchSidebar();
