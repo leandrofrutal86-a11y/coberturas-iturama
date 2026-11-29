@@ -4,7 +4,7 @@ const d=document,w=window;
 const $=(s,r=d)=>r.querySelector(s), $$=(s,r=d)=>[...r.querySelectorAll(s)];
 const E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
-const n=v=>Number(v||0);const money=v=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(n(v));const metric=(item,v)=>String(item?.tipo_regra||'')==='faturamento'?money(v):String(n(v));
+const n=v=>Number(v||0);const money=v=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Math.trunc(Number(n(v).toFixed(9))*100+Math.sign(n(v))*1e-7)/100);const metric=(item,v)=>String(item?.tipo_regra||'')==='faturamento'?money(v):String(n(v));
 const ALLOWED=new Set(['visao da equipe','atualizar vendas','atualizar base de clientes','coberturas por dia','acoes vigentes','contratos','relatorios','premiacoes de incentivos']);
 
 let acvOfficialCache=null,acvOfficialPending=false,acvOfficialLast=0;
@@ -483,7 +483,7 @@ function renderDetailGraph(cat,route){
  else row=(getTeam().find(x=>String(x.rota)===route)?.resultados||[]).find(x=>String(x.nome)===cat);
  if(!row){host.innerHTML='';return}
  const meta=n(row.meta),real=n(row.realizado),falta=Math.max(0,n(row.falta)),pct=meta?Math.round(real/meta*100):n(row.percentual);
- host.innerHTML='<div class="acvDetailGraphTop"><div class="acvDetailDonut" style="--p:'+Math.min(100,pct)+'" data-p="'+pct+'%"></div><div><h3>'+E(cat)+'</h3><small>Andamento da cobertura selecionada</small></div></div><div class="acvDetailStats"><div class="acvDetailStat"><small>META</small><b>'+meta+'</b></div><div class="acvDetailStat"><small>REALIZADO</small><b>'+real+'</b></div><div class="acvDetailStat"><small>FALTA</small><b>'+falta+'</b></div><div class="acvDetailStat"><small>ATINGIMENTO</small><b>'+pct+'%</b></div></div>'
+ host.innerHTML='<div class="acvDetailGraphTop"><div class="acvDetailDonut" style="--p:'+Math.min(100,pct)+'" data-p="'+pct+'%"></div><div><h3>'+E(cat)+'</h3><small>Andamento da cobertura selecionada</small></div></div><div class="acvDetailStats"><div class="acvDetailStat"><small>META</small><b>'+metric(row,meta)+'</b></div><div class="acvDetailStat"><small>REALIZADO</small><b>'+metric(row,real)+'</b></div><div class="acvDetailStat"><small>FALTA</small><b>'+metric(row,falta)+'</b></div><div class="acvDetailStat"><small>ATINGIMENTO</small><b>'+pct+'%</b></div></div>'
 }
 function openIncentiveDetail(cat){
  acvDetailCache.clear();acvDayCache.clear();
