@@ -279,6 +279,15 @@ html,body{width:100%!important;max-width:100%!important;overflow-x:hidden!import
   .acvDetailEmpty{font-size:11px!important;padding:18px 8px!important}
 }
 
+@media(orientation:portrait) and (max-width:700px){
+  #acvGroupOverlay .acvDetailBody{width:calc(100vw - 20px)!important;max-width:calc(100vw - 20px)!important;margin:10px auto 40px!important}
+  #acvGroupOverlay .acvGroupGrid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;width:100%!important;max-width:100%!important;min-width:0!important;overflow:visible!important;padding:0!important;scroll-snap-type:none!important}
+  #acvGroupOverlay .acvGroupGrid:after{display:none!important}
+  #acvGroupOverlay .acvGroupGrid .acvCat{box-sizing:border-box!important;flex:none!important;width:100%!important;min-width:0!important;max-width:none!important;height:236px!important;margin:0!important;scroll-snap-align:none!important}
+  #acvGroupOverlay .acvGroupGrid .acvProd{height:128px!important}
+  #acvGroupOverlay .acvGroupGrid .acvCat b{font-size:13px!important;margin-top:132px!important;min-height:29px!important}
+  #acvGroupOverlay .acvGroupGrid .acvCat small{font-size:10px!important}
+}
 .acvOppSection{width:100%;max-width:100%;min-width:0}
 .acvOppBtn{width:100%;border:1px solid #d6e1ea;background:linear-gradient(135deg,#fff,#eef7ff);border-radius:18px;padding:14px;display:flex;align-items:center;gap:12px;text-align:left;color:#17344f;box-shadow:0 5px 15px #172b400d}
 .acvOppBtn .ico{width:46px;height:46px;border-radius:13px;background:#e30613;color:#fff;display:grid;place-items:center;font-size:24px;flex:0 0 auto}.acvOppBtn b{display:block;font-size:17px}.acvOppBtn small{display:block;color:#657687;margin-top:3px;font-size:11px}.acvOppBtn:after{content:'›';margin-left:auto;font-size:28px;color:#e30613;font-weight:950}
@@ -362,7 +371,7 @@ function openTeamGroup(group){
  d.getElementById('acvGroupTitle').textContent=group.nome||'Categoria principal';
  const route=d.getElementById('acvRoute')?.value||'TEAM',rows=rowsFor(route);
  const children=(group.subcategorias||[]).map(ch=>rows.find(r=>keyName(r.nome)===keyName(ch.nome))||{nome:ch.nome,meta:0,realizado:0,imagem_card_url:ch.imagem_card_url||'',cor_card:ch.cor_card||''});
- d.getElementById('acvGroupBody').innerHTML='<div class="acvCarousel" style="padding:4px 2px 14px!important">'+children.map(x=>{const pm=productMeta(x),p=x.meta?Math.min(100,Math.round(x.realizado/x.meta*100)):0;return '<button class="acvCat acvTheme-'+pm.theme+'"'+(pm.theme==='custom'?' style="--acv-custom:'+E(pm.color)+'"':'')+' type="button" data-child="'+E(x.nome)+'"><span class="acvProd">'+(pm.img?'<img loading="eager" decoding="async" referrerpolicy="no-referrer" data-fit="'+(pm.fit||'logo')+'" src="'+pm.img+'" alt="">':'<span class="acvFallback">'+icon(x.nome)+'</span>')+'</span><b>'+E(x.nome)+'</b><small><strong>Meta:</strong> '+n(x.meta)+' | <strong>Real:</strong> '+n(x.realizado)+'</small><span class="acvProgress"><i style="width:'+p+'%"></i></span><span class="acvArrow">›</span></button>'}).join('')+'</div>';
+ d.getElementById('acvGroupBody').innerHTML='<div class="acvCarousel acvGroupGrid" style="padding:4px 2px 14px!important">'+children.map(x=>{const pm=productMeta(x),p=x.meta?Math.min(100,Math.round(x.realizado/x.meta*100)):0;return '<button class="acvCat acvTheme-'+pm.theme+'"'+(pm.theme==='custom'?' style="--acv-custom:'+E(pm.color)+'"':'')+' type="button" data-child="'+E(x.nome)+'"><span class="acvProd">'+(pm.img?'<img loading="eager" decoding="async" referrerpolicy="no-referrer" data-fit="'+(pm.fit||'logo')+'" src="'+pm.img+'" alt="">':'<span class="acvFallback">'+icon(x.nome)+'</span>')+'</span><b>'+E(x.nome)+'</b><small><strong>Meta:</strong> '+n(x.meta)+' | <strong>Real:</strong> '+n(x.realizado)+'</small><span class="acvProgress"><i style="width:'+p+'%"></i></span><span class="acvArrow">›</span></button>'}).join('')+'</div>';
  d.getElementById('acvGroupBody').querySelectorAll('[data-child]').forEach(b=>b.onclick=()=>{ov.classList.remove('show');openIncentiveDetail(b.dataset.child||'')});
  ov.classList.add('show');try{ov.scrollTo(0,0)}catch{}
 }
