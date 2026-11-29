@@ -2,7 +2,7 @@
 'use strict';
 const Q=s=>document.querySelector(s),QA=s=>[...document.querySelectorAll(s)];
 const E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const num=v=>Number(v||0);const money=v=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Math.trunc(Number(num(v).toFixed(9))*100+Math.sign(num(v))*1e-7)/100);const metric=(item,v)=>String(item?.tipo_regra||'')==='faturamento'?money(v):String(num(v));
+const num=v=>Number(v||0);const money=v=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Math.trunc(Number(num(v).toFixed(9))*100+Math.sign(num(v))*1e-7)/100);const metric=(item,v)=>(String(item?.tipo_regra||'')==='faturamento'||/faturamento/i.test(item?.nome||''))?money(v):String(num(v));
 function D(){try{return typeof DATA!=='undefined'?DATA:null}catch{return null}}
 async function refreshOfficialLinks(){
  try{
@@ -478,7 +478,7 @@ html,body{max-width:100%!important;overflow-x:hidden!important}
 #consultorModernHome .cmRevenueHead{background:#eef2f5;font-weight:850}
 #consultorModernHome .cmRevenueMeta,#consultorModernHome .cmRevenueHead>span:nth-child(2){color:#1759a8}
 #consultorModernHome .cmRevenueGood{color:#16723b;font-weight:850}#consultorModernHome .cmRevenueBad{color:#c9000b;font-weight:850}
-`;document.head.appendChild(s);
+.cmMoneyCard{display:block!important;white-space:normal!important;overflow-wrap:anywhere!important;font-size:12px!important;line-height:1.45!important;padding-right:34px!important}.cmMoneyCard .cmMetricSep{display:block;font-size:0;line-height:0}`;document.head.appendChild(s);
 }
 function clickExisting(id,text){const el=id?document.getElementById(id):null;if(el){el.click();return}const x=QA('#dash button,#dash .tile,#dash a').find(v=>String(v.textContent||'').toLowerCase().includes(String(text||'').toLowerCase()));if(x)x.click()}
 function fmtSalesDate(v){const s=String(v||'');const m=s.match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?m[3]+'/'+m[2]+'/'+m[1]:s}
@@ -545,7 +545,7 @@ function revenueMarkup(d){const rows=(d.own||[]).filter(x=>x.tipo_regra==='fatur
 function render(){
  if(!build())return;const d=D();if(!d?.own)return;
  const name=d.consultor?.nome||'Consultor';
- const cards=(d.own||[]).map(x=>{const pm=productMeta(x),meta=num(x.meta),real=num(x.realizado),pct=meta?Math.min(100,Math.round(real/meta*100)):0;return '<button class="cmCat cmTheme-'+pm.theme+'"'+(pm.theme==='custom'?' style="--cm-custom:'+E(pm.color)+'"':'')+' type="button" data-cat="'+E(x.nome)+'"><span class="cmProd">'+(pm.img?'<img loading="eager" decoding="async" referrerpolicy="no-referrer" data-fit="'+(pm.fit||'logo')+'" src="'+pm.img+'" alt="">':'<span class="cmFallback">'+icon(x.nome)+'</span>')+'</span><b>'+E(x.nome)+'</b><small><strong>Meta:</strong> '+meta+' <span style="opacity:.7">|</span> <strong>Real:</strong> '+real+'</small><span class="cmProgress"><i style="width:'+pct+'%"></i></span><span class="cmArrow">›</span></button>'}).join('');
+ const cards=(d.own||[]).map(x=>{const pm=productMeta(x),meta=num(x.meta),real=num(x.realizado),pct=meta?Math.min(100,Math.round(real/meta*100)):0;return '<button class="cmCat cmTheme-'+pm.theme+'"'+(pm.theme==='custom'?' style="--cm-custom:'+E(pm.color)+'"':'')+' type="button" data-cat="'+E(x.nome)+'"><span class="cmProd">'+(pm.img?'<img loading="eager" decoding="async" referrerpolicy="no-referrer" data-fit="'+(pm.fit||'logo')+'" src="'+pm.img+'" alt="">':'<span class="cmFallback">'+icon(x.nome)+'</span>')+'</span><b>'+E(x.nome)+'</b><small class="'+(x.tipo_regra==='faturamento'?'cmMoneyCard':'')+'"><strong>Meta:</strong> '+metric(x,x.meta)+' <span class="cmMetricSep">|</span> <strong>Real:</strong> '+metric(x,x.realizado)+'</small><span class="cmProgress"><i style="width:'+pct+'%"></i></span><span class="cmArrow">›</span></button>'}).join('');
  const h=document.getElementById('consultorModernHome');
  h.innerHTML='<div class="cmHello"><div class="cmAvatar">👤</div><div><strong>Olá, '+E(String(name).split(' ')[0])+'!</strong><small>Bora conquistar mais hoje! 🚀</small></div></div>'+
  officialLinksMarkup(d)+
