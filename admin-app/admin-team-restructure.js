@@ -4,7 +4,7 @@ const d=document,w=window;
 const $=(s,r=d)=>r.querySelector(s), $$=(s,r=d)=>[...r.querySelectorAll(s)];
 const E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
-const n=v=>Number(v||0);
+const n=v=>Number(v||0);const money=v=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(n(v));const metric=(item,v)=>String(item?.tipo_regra||'')==='faturamento'?money(v):String(n(v));
 const ALLOWED=new Set(['visao da equipe','atualizar vendas','atualizar base de clientes','coberturas por dia','acoes vigentes','contratos','relatorios','premiacoes de incentivos']);
 
 function getDash(){try{return w.eval('dash')}catch{try{return typeof dash!=='undefined'?dash:null}catch{return null}}}
@@ -347,7 +347,7 @@ function options(){
  return '<option value="TEAM">👥 Toda a Equipe</option>'+getTeam().map(x=>'<option value="'+E(x.rota)+'">👤 '+E(x.rota)+' - '+E(x.nome||'Consultor')+'</option>').join('');
 }
 function rowsFor(route){
- const clean=a=>(a||[]).map(x=>({id:x.categoria_id||x.id||null,nome:x.nome,ordem:n(x.ordem)||999,categoria_principal_id:x.categoria_principal_id||null,imagem_card_url:x.imagem_card_url||'',cor_card:x.cor_card||'',meta:n(x.meta),realizado:n(x.realizado),falta:n(x.falta),percentual:n(x.percentual)}));
+ const clean=a=>(a||[]).map(x=>({id:x.categoria_id||x.id||null,nome:x.nome,ordem:n(x.ordem)||999,categoria_principal_id:x.categoria_principal_id||null,imagem_card_url:x.imagem_card_url||'',cor_card:x.cor_card||'',meta:n(x.meta),realizado:n(x.realizado),falta:n(x.falta),percentual:n(x.percentual),tipo_regra:String(x.tipo_regra||'')}));
  if(route==='TEAM')return clean(getCats());
  const p=getTeam().find(x=>String(x.rota)===route);
  return clean(p?.resultados);
@@ -619,12 +619,12 @@ function renderResult(cat){
  const body=$('#acvResultBody');if(!body)return;
  let rows=[];
  if(route==='TEAM'){
-   rows=cats.filter(x=>!cat||x.nome===cat).map(x=>({nome:x.nome,meta:n(x.meta),realizado:n(x.realizado),falta:n(x.falta),percentual:n(x.percentual)}));
+   rows=cats.filter(x=>!cat||x.nome===cat).map(x=>({nome:x.nome,meta:n(x.meta),realizado:n(x.realizado),falta:n(x.falta),percentual:n(x.percentual),tipo_regra:String(x.tipo_regra||'')}));
  }else{
    const p=team.find(x=>String(x.rota)===route);
-   rows=(p?.resultados||[]).filter(x=>!cat||x.nome===cat).map(x=>({nome:x.nome,meta:n(x.meta),realizado:n(x.realizado),falta:n(x.falta),percentual:n(x.percentual)}));
+   rows=(p?.resultados||[]).filter(x=>!cat||x.nome===cat).map(x=>({nome:x.nome,meta:n(x.meta),realizado:n(x.realizado),falta:n(x.falta),percentual:n(x.percentual),tipo_regra:String(x.tipo_regra||'')}));
  }
- body.innerHTML='<div class="acvTableWrap"><table class="acvTable"><thead><tr><th>Incentivo</th><th>Meta</th><th>Realizado</th><th>Falta</th><th>%</th></tr></thead><tbody>'+rows.map(x=>{const ok=n(x.meta)>0&&n(x.realizado)>=n(x.meta),cls=ok?'good':'bad';return '<tr><td>'+E(x.nome)+'</td><td>'+n(x.meta)+'</td><td class="'+cls+'">'+n(x.realizado)+'</td><td class="'+cls+'">'+n(x.falta)+'</td><td class="'+cls+'">'+n(x.percentual)+'%</td></tr>'}).join('')+'</tbody></table></div>';
+ body.innerHTML='<div class="acvTableWrap"><table class="acvTable"><thead><tr><th>Incentivo</th><th>Meta</th><th>Realizado</th><th>Falta</th><th>%</th></tr></thead><tbody>'+rows.map(x=>{const ok=n(x.meta)>0&&n(x.realizado)>=n(x.meta),cls=ok?'good':'bad';return '<tr><td>'+E(x.nome)+'</td><td>'+metric(x,x.meta)+'</td><td class="'+cls+'">'+metric(x,x.realizado)+'</td><td class="'+cls+'">'+metric(x,x.falta)+'</td><td class="'+cls+'">'+n(x.percentual)+'%</td></tr>'}).join('')+'</tbody></table></div>';
 }
 function sweep(){
  css();d.getElementById('admQuickNav')?.remove();d.getElementById('admQuickOverlay')?.remove();patchHome();patchSidebar();
