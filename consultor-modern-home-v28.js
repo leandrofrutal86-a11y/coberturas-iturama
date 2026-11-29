@@ -456,6 +456,19 @@ html,body{max-width:100%!important;overflow-x:hidden!important}
   .cmCoverageOppTable th:nth-child(4),.cmCoverageOppTable td:nth-child(4){width:18%!important}
 }
 
+
+/* Approved consultant home: graphite official shortcuts, red PV search */
+#consultorModernHome .cmHello{padding:18px 14px!important;gap:14px!important;border-bottom:4px solid #e30613;border-radius:22px;min-height:104px}
+#consultorModernHome .cmAvatar{width:64px;height:64px;font-size:32px}
+#consultorModernHome .cmHello strong{font-size:clamp(26px,7vw,36px)!important;line-height:1.15;font-weight:950;overflow-wrap:anywhere}
+#consultorModernHome .cmHello small{font-size:14px!important;line-height:1.35}
+#consultorModernHome .cmOfficial:has(.cmOfficialLinks){grid-column:1 / -1;margin:8px 0 14px;padding:14px;border-radius:22px;box-shadow:0 6px 18px #172b4014}
+#consultorModernHome .cmOfficialHead{gap:10px;margin-bottom:14px}
+#consultorModernHome .cmOfficialHead b{font-size:21px;color:#171717}
+#consultorModernHome .cmOfficialHead small{font-size:12px}
+#consultorModernHome .cmOfficialLink{background:linear-gradient(145deg,#303030,#101010)!important;color:#fff!important;box-shadow:0 4px 9px #0002;border:1px solid #383838;min-height:48px;box-sizing:border-box;font-size:14px!important;padding:12px 14px}
+#consultorModernHome .cmOfficialLink:focus-visible{outline:3px solid #e30613;outline-offset:2px}
+#consultorModernHome .cmSearchHero{border:1px solid #ff3b42!important;box-shadow:0 8px 20px #c9001728!important}
 `;document.head.appendChild(s);
 }
 function clickExisting(id,text){const el=id?document.getElementById(id):null;if(el){el.click();return}const x=QA('#dash button,#dash .tile,#dash a').find(v=>String(v.textContent||'').toLowerCase().includes(String(text||'').toLowerCase()));if(x)x.click()}
@@ -525,7 +538,7 @@ function render(){
  const name=d.consultor?.nome||'Consultor';
  const cards=(d.own||[]).map(x=>{const pm=productMeta(x),meta=num(x.meta),real=num(x.realizado),pct=meta?Math.min(100,Math.round(real/meta*100)):0;return '<button class="cmCat cmTheme-'+pm.theme+'"'+(pm.theme==='custom'?' style="--cm-custom:'+E(pm.color)+'"':'')+' type="button" data-cat="'+E(x.nome)+'"><span class="cmProd">'+(pm.img?'<img loading="eager" decoding="async" referrerpolicy="no-referrer" data-fit="'+(pm.fit||'logo')+'" src="'+pm.img+'" alt="">':'<span class="cmFallback">'+icon(x.nome)+'</span>')+'</span><b>'+E(x.nome)+'</b><small><strong>Meta:</strong> '+meta+' <span style="opacity:.7">|</span> <strong>Real:</strong> '+real+'</small><span class="cmProgress"><i style="width:'+pct+'%"></i></span><span class="cmArrow">›</span></button>'}).join('');
  const h=document.getElementById('consultorModernHome');
- h.innerHTML='<div class="cmHello"><div class="cmAvatar">👤</div><div><strong>Olá, '+E(String(name).split(' ')[0])+'</strong><small>Bora conquistar mais hoje! 🚀</small></div></div>'+
+ h.innerHTML='<div class="cmHello"><div class="cmAvatar">👤</div><div><strong>Olá, '+E(String(name).split(' ')[0])+'!</strong><small>Bora conquistar mais hoje! 🚀</small></div></div>'+
  officialLinksMarkup(d)+
  '<div class="cmSearchHero"><div class="cmSearchTitle"><div class="cmSearchIcon">🔎</div><div><b>Pesquisa de PV</b><small>Pesquise PV, cliente ou razão social</small></div></div><div class="cmSearchRow"><input id="cmPvInput" inputmode="numeric" placeholder="Digite o PV do cliente"></div><div class="cmPvControls"><div class="cmPvLabel">📍 Escolha o dia da visita</div><div class="cmWeekDays">'+['SEG','TER','QUA','QUI','SEX'].map(d=>'<span role="button" tabindex="0" class="cmWeekDay" data-day="'+d+'">'+d+'</span>').join('')+'</div><button type="button" id="cmClientListBtn" class="cmClientListBtn">Listar clientes do dia ▾</button></div></div>'+
  '<div><div class="cmSectionTitle"><h3>Acesso rápido</h3><small>Ferramentas da rota</small></div><div class="cmActions">'+
