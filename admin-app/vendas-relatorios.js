@@ -77,9 +77,9 @@ async function generateTrio(cat,rt,day,type){
 async function generate(){const cat=$('asrCat').selectedOptions[0],rt=$('asrRoute').value,day=$('asrDay').value,type=$('asrType').value;if(!cat)return;$('asrGenerate').disabled=true;$('asrCsv').disabled=$('asrPrint').disabled=true;$('asrResults').innerHTML='';$('asrStatus').textContent='Conferindo base de visitas e vendas...';try{
  if(isTrioSelected()){
    rows=await generateTrio(cat,rt,day,type);
- }else if(N(cat.textContent).includes('RECOMPRA B2B')&&type==='FALTAS'){
-   const data=await request({action:'recompra_pending_report',token:auth(),rota:rt,dia:day});
-   rows=(data.rows||[]).map(x=>({rota:x.rota,pv:x.pv,razao:x.razao,dias:x.dias||'',situacao:x.situacao||'FALTA 2ª COMPRA',falta:x.falta||''}));
+ }else if(N(cat.textContent).includes('RECOMPRA B2B')){
+   const data=await request({action:'recompra_report',token:auth(),rota:rt,dia:day,tipo:type});
+   rows=(data.rows||[]).map(x=>({rota:x.rota,pv:x.pv,razao:x.razao,dias:x.dias||'',situacao:x.situacao||'',data_compra:(x.datas_compra||[]).map(d=>String(d).split('-').reverse().join('/')).join(', '),data_anterior:x.data_mes_anterior?String(x.data_mes_anterior).split('-').reverse().join('/'):'',falta:x.detalhe||''}));
  }else{
    const scheduleRows=await schedule(),routes=rt==='TODAS'?[...new Set(scheduleRows.map(x=>String(x.Rota||'').trim()))]:[rt];
    const views=await Promise.all(routes.map(async rota=>({rota,data:await request({action:'consultor_view',token:auth(),rota})})));
@@ -101,12 +101,12 @@ async function generate(){const cat=$('asrCat').selectedOptions[0],rt=$('asrRout
  const done=rows.filter(x=>x.situacao==='REALIZADO').length;
  const restaTxt=isTrioSelected()&&$('asrTrioResta').value!=='TODOS'?' • '+$('asrTrioResta').selectedOptions[0].textContent:'';
  $('asrSummary').textContent=rows.length+' cliente(s) • '+done+' realizado(s) • '+(rows.length-done)+' com falta'+restaTxt;
- $('asrResults').innerHTML=rows.length?'<table><thead><tr><th>Rota</th><th>PV</th><th>Razão social</th><th>Dia de visita</th><th>Situação</th><th>O que falta</th></tr></thead><tbody>'+rows.map(x=>'<tr>'+[x.rota,x.pv,x.razao,x.dias,x.situacao,x.falta].map(v=>'<td>'+E(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table>':'Nenhum cliente encontrado para os filtros.';
+ const isRecompra=N(cat.textContent).includes('RECOMPRA B2B');$('asrResults').innerHTML=rows.length?'<table><thead><tr><th>Rota</th><th>PV</th><th>Razão social</th><th>Dia de visita</th><th>Situação</th>'+(isRecompra?'<th>Data da compra</th><th>Compra mês anterior</th>':'')+'<th>Detalhe</th></tr></thead><tbody>'+rows.map(x=>'<tr>'+[x.rota,x.pv,x.razao,x.dias,x.situacao].map(v=>'<td>'+E(v)+'</td>').join('')+(isRecompra?'<td>'+E(x.data_compra||'')+'</td><td>'+E(x.data_anterior||'')+'</td>':'')+'<td>'+E(x.falta||'')+'</td></tr>').join('')+'</tbody></table>':'Nenhum cliente encontrado para os filtros.';
  $('asrCsv').disabled=$('asrPrint').disabled=!rows.length;
  $('asrStatus').textContent=isTrioSelected()?'Relatório do TRIO PÃO DE QUEIJO gerado pela apuração dos 3 grupos de produtos.':'Relatório gerado com a base de visitas e os resultados de cobertura disponíveis.';
 }catch(e){$('asrStatus').textContent='Não foi possível gerar: '+e.message}finally{$('asrGenerate').disabled=false}}
 $('asrGenerate').onclick=generate;syncTrioFilter();['asrCat','asrRoute','asrDay','asrType','asrTrioResta'].forEach(id=>$(id).onchange=()=>{if(id==='asrCat')syncTrioFilter();$('asrCsv').disabled=$('asrPrint').disabled=true;$('asrStatus').textContent='Filtros alterados. Gere o relatório novamente.'});
-$('asrCsv').onclick=()=>{const lines=[['Rota','PV','Razão social','Dia de visita','Situação','O que falta'],...last.map(x=>[x.rota,x.pv,x.razao,x.dias,x.situacao,x.falta])];const csv='\uFEFF'+lines.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=d.createElement('a');a.href=url;a.download='relatorio-vendas-'+$('asrDay').value.toLowerCase()+'.csv';d.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+$('asrCsv').onclick=()=>{const rec=N($('asrCat').selectedOptions[0]?.textContent||'').includes('RECOMPRA B2B');const lines=[rec?['Rota','PV','Razão social','Dia de visita','Situação','Data da compra','Compra mês anterior','Detalhe']:['Rota','PV','Razão social','Dia de visita','Situação','Detalhe'],...last.map(x=>rec?[x.rota,x.pv,x.razao,x.dias,x.situacao,x.data_compra||'',x.data_anterior||'',x.falta]:[x.rota,x.pv,x.razao,x.dias,x.situacao,x.falta])];const csv='\uFEFF'+lines.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=d.createElement('a');a.href=url;a.download='relatorio-vendas-'+$('asrDay').value.toLowerCase()+'.csv';d.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 $('asrPrint').onclick=()=>{
  if(!last.length)return;
  const cat=$('asrCat').selectedOptions[0]?.textContent||'';
