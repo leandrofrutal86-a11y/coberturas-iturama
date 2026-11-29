@@ -4,6 +4,11 @@ const Q=s=>document.querySelector(s),QA=s=>[...document.querySelectorAll(s)];
 const E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>Number(v||0);const money=v=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(num(v));const metric=(item,v)=>String(item?.tipo_regra||'')==='faturamento'?money(v):String(num(v));
 function D(){try{return typeof DATA!=='undefined'?DATA:null}catch{return null}}
+function officialLinksMarkup(d){
+ const links=(Array.isArray(d?.links_oficiais)?d.links_oficiais:[]).filter(x=>x&&x.url&&x.nome);
+ if(!links.length)return'';
+ return '<section class="cmOfficial"><div class="cmOfficialHead"><div class="cmOfficialIcon">🔗</div><div><b>Links oficiais</b><small>Acesse os canais oficiais da equipe</small></div></div><div class="cmOfficialLinks">'+links.map(x=>'<a class="cmOfficialLink" href="'+E(x.url)+'" target="_blank" rel="noopener noreferrer"><span>'+E(x.icone||'🔗')+' '+E(x.nome)+'</span><span>›</span></a>').join('')+'</div></section>'
+}
 
 function productMeta(item){
  const name=typeof item==='object'?(item?.nome||''):item;
@@ -513,11 +518,7 @@ function render(){
  const cards=(d.own||[]).map(x=>{const pm=productMeta(x),meta=num(x.meta),real=num(x.realizado),pct=meta?Math.min(100,Math.round(real/meta*100)):0;return '<button class="cmCat cmTheme-'+pm.theme+'"'+(pm.theme==='custom'?' style="--cm-custom:'+E(pm.color)+'"':'')+' type="button" data-cat="'+E(x.nome)+'"><span class="cmProd">'+(pm.img?'<img loading="eager" decoding="async" referrerpolicy="no-referrer" data-fit="'+(pm.fit||'logo')+'" src="'+pm.img+'" alt="">':'<span class="cmFallback">'+icon(x.nome)+'</span>')+'</span><b>'+E(x.nome)+'</b><small><strong>Meta:</strong> '+meta+' <span style="opacity:.7">|</span> <strong>Real:</strong> '+real+'</small><span class="cmProgress"><i style="width:'+pct+'%"></i></span><span class="cmArrow">›</span></button>'}).join('');
  const h=document.getElementById('consultorModernHome');
  h.innerHTML='<div class="cmHello"><div class="cmAvatar">👤</div><div><strong>Olá, '+E(String(name).split(' ')[0])+'</strong><small>Bora conquistar mais hoje! 🚀</small></div></div>'+
- '<section class="cmOfficial"><div class="cmOfficialHead"><div class="cmOfficialIcon">🔗</div><div><b>Links oficiais</b><small>Acesse os canais oficiais da equipe</small></div></div><div class="cmOfficialLinks">'+
- '<a class="cmOfficialLink" href="https://imperdoaveis-urla.pages.dev/" target="_blank" rel="noopener noreferrer"><span>🎯 Imperdoáveis Oficial</span><span>›</span></a>'+
- '<a class="cmOfficialLink" href="https://painel-incentivo-urla.pages.dev/" target="_blank" rel="noopener noreferrer"><span>📱 Incentivo App Oficial</span><span>›</span></a>'+
- '<a class="cmOfficialLink" href="https://incentivo-digital-urla.pages.dev/" target="_blank" rel="noopener noreferrer"><span>💻 Incentivo Digital Urla</span><span>›</span></a>'+
- '</div></section>'+
+ officialLinksMarkup(d)+
  '<div class="cmSearchHero"><div class="cmSearchTitle"><div class="cmSearchIcon">🔎</div><div><b>Pesquisa de PV</b><small>Pesquise PV, cliente ou razão social</small></div></div><div class="cmSearchRow"><input id="cmPvInput" inputmode="numeric" placeholder="Digite o PV do cliente"></div><div class="cmPvControls"><div class="cmPvLabel">📍 Escolha o dia da visita</div><div class="cmWeekDays">'+['SEG','TER','QUA','QUI','SEX'].map(d=>'<span role="button" tabindex="0" class="cmWeekDay" data-day="'+d+'">'+d+'</span>').join('')+'</div><button type="button" id="cmClientListBtn" class="cmClientListBtn">Listar clientes do dia ▾</button></div></div>'+
  '<div><div class="cmSectionTitle"><h3>Acesso rápido</h3><small>Ferramentas da rota</small></div><div class="cmActions">'+
  '<button class="cmAct" data-act="contratos"><span class="ic">📄</span>Contratos</button>'+
