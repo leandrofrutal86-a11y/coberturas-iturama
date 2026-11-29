@@ -644,7 +644,7 @@ function renderRevenue(){
  const route=$('#acvRoute')?.value||'TEAM',body=$('#acvRevenueBody'),section=$('#acvRevenueSection');if(!body||!section)return;
  const rows=resultRows(route).filter(x=>x.tipo_regra==='faturamento');
  section.hidden=!rows.length;if(!rows.length){body.innerHTML='';return}
- body.innerHTML='<div class="acvTableWrap"><table class="acvTable"><thead><tr><th>Categoria de faturamento</th><th>Meta</th><th>Realizado</th><th>Falta</th><th>%</th></tr></thead><tbody>'+rows.map(x=>{const ok=n(x.meta)>0&&n(x.realizado)>=n(x.meta),cls=ok?'good':'bad';return '<tr><td>'+E(x.nome)+'</td><td>'+money(x.meta)+'</td><td class="'+cls+'">'+money(x.realizado)+'</td><td class="'+cls+'">'+money(x.falta)+'</td><td class="'+cls+'">'+n(x.percentual)+'%</td></tr>'}).join('')+'</tbody></table></div>';
+ body.innerHTML='<div class="acvTableWrap"><table class="acvTable acvRevenueCompact"><thead><tr><th>Categoria de faturamento</th><th>Meta</th><th>Realizado</th><th>Falta</th></tr></thead><tbody>'+rows.map(x=>{const ok=n(x.meta)>0&&n(x.realizado)>=n(x.meta),cls=ok?'good':'bad';return '<tr><td>'+E(x.nome)+'</td><td>'+money(x.meta)+'</td><td class="'+cls+'">'+money(x.realizado)+'</td><td class="'+cls+'">'+money(x.falta)+'</td></tr>'}).join('')+'</tbody></table></div>';
 }
 function sweep(){
  css();d.getElementById('admQuickNav')?.remove();d.getElementById('admQuickOverlay')?.remove();patchHome();patchSidebar();
@@ -668,3 +668,4 @@ w.addEventListener('iturama:quick-incentives-changed',()=>{acvQuickCache=null;co
 w.addEventListener('pageshow',()=>setTimeout(sweep,250));
 })();
 ;(()=>{const st=document.createElement('style');st.textContent=".acvMoneyCard{display:block!important;white-space:normal!important;overflow-wrap:anywhere!important;font-size:12px!important;line-height:1.45!important;padding-right:34px!important}.acvMoneyCard .acvMetricSep{display:block;font-size:0;line-height:0}";document.head.appendChild(st)})();
+;(()=>{const st=document.createElement('style');st.textContent='.acvRevenueCompact{width:100%!important;min-width:0!important;table-layout:fixed!important}.acvRevenueCompact th:first-child,.acvRevenueCompact td:first-child{width:28%!important;white-space:normal!important;overflow-wrap:anywhere!important}.acvRevenueCompact th:not(:first-child),.acvRevenueCompact td:not(:first-child){width:24%!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;padding:8px 2px!important;font-size:clamp(9px,2.7vw,14px)!important;font-variant-numeric:tabular-nums}';document.head.appendChild(st)})();
