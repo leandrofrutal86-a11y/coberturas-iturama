@@ -469,6 +469,15 @@ html,body{max-width:100%!important;overflow-x:hidden!important}
 #consultorModernHome .cmOfficialLink{background:linear-gradient(145deg,#303030,#101010)!important;color:#fff!important;box-shadow:0 4px 9px #0002;border:1px solid #383838;min-height:48px;box-sizing:border-box;font-size:14px!important;padding:12px 14px}
 #consultorModernHome .cmOfficialLink:focus-visible{outline:3px solid #e30613;outline-offset:2px}
 #consultorModernHome .cmSearchHero{border:1px solid #ff3b42!important;box-shadow:0 8px 20px #c9001728!important}
+
+#consultorModernHome .cmRevenue{grid-column:1 / -1;box-sizing:border-box;width:100%;max-width:100%;min-width:0;background:#fff;border:1px solid #e0e7ed;border-radius:18px;padding:12px 8px;margin:8px 0;overflow:hidden}
+#consultorModernHome .cmRevenueTable{width:100%;min-width:0;border:1px solid #e0e7ed;border-radius:10px;overflow:hidden;box-sizing:border-box}
+#consultorModernHome .cmRevenueRow{display:grid;grid-template-columns:minmax(0,1.25fr) repeat(3,minmax(0,1fr));width:100%;box-sizing:border-box;align-items:stretch}
+#consultorModernHome .cmRevenueRow>span{box-sizing:border-box;min-width:0;padding:9px 3px;font-size:clamp(10px,2.8vw,13px);line-height:1.3;overflow-wrap:anywhere;text-align:center;border-bottom:1px solid #e0e7ed;font-variant-numeric:tabular-nums}
+#consultorModernHome .cmRevenueRow>span:first-child{text-align:left;font-weight:750}
+#consultorModernHome .cmRevenueHead{background:#eef2f5;font-weight:850}
+#consultorModernHome .cmRevenueMeta,#consultorModernHome .cmRevenueHead>span:nth-child(2){color:#1759a8}
+#consultorModernHome .cmRevenueGood{color:#16723b;font-weight:850}#consultorModernHome .cmRevenueBad{color:#c9000b;font-weight:850}
 `;document.head.appendChild(s);
 }
 function clickExisting(id,text){const el=id?document.getElementById(id):null;if(el){el.click();return}const x=QA('#dash button,#dash .tile,#dash a').find(v=>String(v.textContent||'').toLowerCase().includes(String(text||'').toLowerCase()));if(x)x.click()}
@@ -532,7 +541,7 @@ function openCoveragePage(cat){
 }
 function hideOldPriority(){QA('#dash .wrap > section,#dash .wrap > div').forEach(el=>{if(el.id==='consultorModernHome'||el.classList.contains('tabs')||el.classList.contains('panel')||el.classList.contains('footer'))return;const t=String(el.textContent||'').trim().toUpperCase();if(t.includes('INCENTIVOS PRIORITÁRIOS')&&t.length<160)el.style.setProperty('display','none','important')})}
 function build(){const wrap=Q('#dash .wrap');if(!wrap)return false;css();let home=document.getElementById('consultorModernHome');if(!home){home=document.createElement('section');home.id='consultorModernHome';home.className='cmHome';const tabs=Q('#dash .tabs');wrap.insertBefore(home,tabs||wrap.firstChild)}return true}
-function revenueMarkup(d){const rows=(d.own||[]).filter(x=>x.tipo_regra==='faturamento');return rows.length?'<section class="cmOfficial" style="grid-column:1 / -1;min-width:0"><div class="cmSectionTitle"><h3>💰 Faturamento</h3><small>'+E(d.consultor?.rota||'')+'</small></div><table style="width:100%;table-layout:fixed;border-collapse:collapse;font-size:11px"><thead><tr><th style="width:34%;text-align:left">Categoria</th><th style="color:#1759a8">Meta</th><th>Realizado</th><th>Falta</th></tr></thead><tbody>'+rows.map(x=>'<tr style="border-top:1px solid #e0e7ed"><td style="padding:10px 3px;overflow-wrap:anywhere;font-weight:700">'+E(x.nome)+'</td><td style="text-align:right;color:#1759a8;overflow-wrap:anywhere">'+money(x.meta)+'</td><td style="text-align:right;font-weight:800;overflow-wrap:anywhere;color:'+(num(x.meta)>0&&num(x.realizado)<num(x.meta)?'#c9000b':'#16723b')+'">'+money(x.realizado)+'</td><td style="text-align:right;overflow-wrap:anywhere">'+money(x.falta)+'</td></tr>').join('')+'</tbody></table></section>':''}
+function revenueMarkup(d){const rows=(d.own||[]).filter(x=>x.tipo_regra==='faturamento');return rows.length?'<section class="cmRevenue"><div class="cmSectionTitle"><h3>💰 Faturamento</h3><small>'+E(d.consultor?.rota||'')+'</small></div><div class="cmRevenueTable" role="table" aria-label="Faturamento"><div class="cmRevenueRow cmRevenueHead" role="row"><span role="columnheader">Categoria</span><span role="columnheader">Meta</span><span role="columnheader">Realizado</span><span role="columnheader">Falta</span></div>'+rows.map(x=>'<div class="cmRevenueRow" role="row"><span role="cell">'+E(x.nome)+'</span><span role="cell" class="cmRevenueMeta">'+money(x.meta)+'</span><span role="cell" class="'+(num(x.meta)>0&&num(x.realizado)<num(x.meta)?'cmRevenueBad':'cmRevenueGood')+'">'+money(x.realizado)+'</span><span role="cell">'+money(x.falta)+'</span></div>').join('')+'</div></section>':''}
 function render(){
  if(!build())return;const d=D();if(!d?.own)return;
  const name=d.consultor?.nome||'Consultor';
@@ -551,7 +560,7 @@ function render(){
  '<button id="csrQuickBtn" class="cmAct green" data-act="relatorios-vendas"><span class="ic">📋</span>Relatórios de Vendas</button>'+
  '<button id="calcCuHlBtn" class="cmAct blue" data-act="calculadora-cu-hl"><span class="ic">🧮</span>Calculadora Caixa Unitária / Hectolitros</button>'+
  '</div></div>'+
- revenueMarkup(d)+'<div id="quickIncentiveSlot"></div>'+ '<div><div class="cmSectionTitle"><h3>Coberturas dos Incentivos</h3><small>↔ arraste para o lado</small></div><div class="cmCarouselShell"><button type="button" class="cmCarouselNav cmCarouselPrev" aria-label="Voltar incentivos">‹</button><div class="cmCarouselViewport"><div class="cmCarousel">'+cards+'</div></div><button type="button" class="cmCarouselNav cmCarouselNext" aria-label="Avançar incentivos">›</button></div></div>'+
+ '<div id="quickIncentiveSlot"></div>'+ '<div><div class="cmSectionTitle"><h3>Coberturas dos Incentivos</h3><small>↔ arraste para o lado</small></div><div class="cmCarouselShell"><button type="button" class="cmCarouselNav cmCarouselPrev" aria-label="Voltar incentivos">‹</button><div class="cmCarouselViewport"><div class="cmCarousel">'+cards+'</div></div><button type="button" class="cmCarouselNav cmCarouselNext" aria-label="Avançar incentivos">›</button></div></div>'+revenueMarkup(d)+
  '<div class="cmOppSection"><button type="button" id="cmOppHomeBtn" class="cmOppBtn"><span class="ico">💡</span><span><b>Oportunidades</b><small>Clientes do dia ou toda a carteira que ainda faltam por categoria</small></span></button></div>';
  document.getElementById('cmPvInput').onkeydown=e=>{if(e.key==='Enter')searchPvHome()};
  const savedDay=(sessionStorage.getItem('pv_dia_visita')||'SEG').toUpperCase();
