@@ -2,7 +2,7 @@
 'use strict';
 const Q=s=>document.querySelector(s),QA=s=>[...document.querySelectorAll(s)];
 const E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const num=v=>Number(v||0);const money=v=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(num(v));const metric=(item,v)=>String(item?.tipo_regra||'')==='faturamento'?money(v):String(num(v));
+const num=v=>Number(v||0);const money=v=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Math.trunc(Number(num(v).toFixed(9))*100+Math.sign(num(v))*1e-7)/100);const metric=(item,v)=>String(item?.tipo_regra||'')==='faturamento'?money(v):String(num(v));
 function D(){try{return typeof DATA!=='undefined'?DATA:null}catch{return null}}
 async function refreshOfficialLinks(){
  try{
