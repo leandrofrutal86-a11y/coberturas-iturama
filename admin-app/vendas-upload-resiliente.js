@@ -7,6 +7,53 @@ const pause=ms=>new Promise(ok=>setTimeout(ok,ms));
 function status(text,ok=false){
  const el=$('statusVendas');if(el){el.className=ok?'ok':/^(Falha|Erro|Não foi possível)/i.test(text)?'bad':'notice';el.textContent=text}
 }
+
+function nhead(v){return String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
+function parseDate(v){
+ if(!v)return '';
+ if(v instanceof Date&&!isNaN(v))return v.toISOString().slice(0,10);
+ if(typeof v==='number'&&window.XLSX?.SSF?.parse_date_code){const d=XLSX.SSF.parse_date_code(v);if(d)return String(d.y).padStart(4,'0')+'-'+String(d.m).padStart(2,'0')+'-'+String(d.d).padStart(2,'0')}
+ const x=String(v).trim();let m=x.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);if(m)return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');
+ m=x.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/);if(m)return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');
+ const d=new Date(x);return isNaN(d)?'':d.toISOString().slice(0,10)
+}
+function parseNum(v){if(typeof v==='number')return Number.isFinite(v)?v:0;let x=String(v??'').trim().replace(/[^0-9,.-]/g,'');if(!x)return 0;if(x.includes(','))x=x.replace(/\./g,'').replace(',','.');const n=Number(x);return Number.isFinite(n)?n:0}
+function autoGroup(marca,descricao){const x=nhead(String(marca||'')+' '+String(descricao||''));if(/(ESTRELLAGALICIA|EISENBAHN|KAISER|BAVARIA|CERVEJA|CHOPP|SOLPREMIUM)/.test(x))return'CERVEJA';if(/(AGUA|CRYSTAL)/.test(x))return'AGUA';if(/(RTD|SMIRNOFFICE|MIXEDDRINK|BEATS)/.test(x))return'ARTD';if(/(MONSTER|DELVALLE|POWERADE|ADES|LEAO|NECTAR|SUCO|CHA|MATTE)/.test(x))return'NCSD';if(/(COCACOLA|FANTA|SPRITE|KUAT|SCHWEPPES|GUARANA|REFRIGERANTE)/.test(x))return'SSD';return''}
+async function robustValidate(file){
+ const prev=$('prev'),btn=$('btnAtualizar');if(prev)prev.classList.add('hide');if(btn)btn.disabled=true;status('');
+ if(!file)return;
+ try{
+  if(!window.XLSX)throw Error('Leitor de Excel ainda não carregou.');
+  const ab=await file.arrayBuffer(),wb=XLSX.read(ab,{type:'array',cellDates:true}),ws=wb.Sheets[wb.SheetNames[0]],arr=XLSX.utils.sheet_to_json(ws,{defval:'',raw:true});
+  if(!arr.length)throw Error('Planilha vazia.');
+  const map={};Object.keys(arr[0]).forEach(k=>map[nhead(k)]=k);
+  const find=(...names)=>names.map(n=>map[nhead(n)]).find(Boolean);
+  const cCliente=find('Cliente','PV','Código Cliente','Cod Cliente'),cRota=find('Rota','Rota Consultor'),cRazao=find('Razão Social','Razao Social'),cMaterial=find('Material','Código Material','Cod Material'),cMarca=find('Marca'),cDesc=find('Descrição','Descricao'),cSub=find('Subcanal'),cData=find('Data Nota Fiscal','Data da Nota Fiscal'),cOrigem=find('Origem'),cQtd=find('Qtde','Qtd','Quantidade','Quantidade Caixa','Qtd Caixa'),cValor=find('Valor Pago','Valor Faturamento','Faturamento','Valor Líquido','Valor Venda','Receita','Valor Total'),cDoc=find('Tipo de Documento','Tipo Documento','Tipo Doc'),cCat=find('Categoria','Grupo Comercial','Grupo Faturamento','Segmento');
+  if(!cCliente||!cRota||!cMaterial)throw Error('Planilha incompatível: faltam Cliente, Rota ou Material.');
+  const out=[];
+  for(const r of arr){
+   const cliente=String(r[cCliente]??'').trim(),rota=String(r[cRota]??'').trim(),material=String(r[cMaterial]??'').trim();
+   if(!cliente||!rota||!material)continue;
+   const marca=String(r[cMarca]??'').trim(),descricao=String(r[cDesc]??'').trim();
+   out.push({cliente,rota,razao:String(r[cRazao]??'').trim(),material,marca,descricao,subcanal:String(r[cSub]??'').trim(),data_nota_fiscal:parseDate(r[cData]),origem:String(r[cOrigem]??'').trim(),quantidade_caixa:parseNum(r[cQtd]),valor_faturamento:parseNum(r[cValor]),grupo_faturamento:cCat?String(r[cCat]??'').trim():autoGroup(marca,descricao),tipo_documento:String(r[cDoc]??'').trim()})
+  }
+  if(!out.length)throw Error('Nenhuma linha de venda válida encontrada.');
+  try{linhasImport=out}catch(e){window.linhasImport=out}
+  if($('pLinhas'))$('pLinhas').textContent=out.length.toLocaleString('pt-BR');
+  if($('pRotas'))$('pRotas').textContent=new Set(out.map(x=>x.rota)).size;
+  if($('pClientes'))$('pClientes').textContent=new Set(out.map(x=>x.cliente)).size;
+  const ds=out.map(x=>x.data_nota_fiscal).filter(Boolean).sort();
+  if($('pPeriodo'))$('pPeriodo').textContent=ds.length?ds[0].split('-').reverse().join('/')+' a '+ds[ds.length-1].split('-').reverse().join('/'):'Sem data';
+  if(prev)prev.classList.remove('hide');if(btn)btn.disabled=false;status('Planilha pronta para atualizar.',true)
+ }catch(e){status(String(e?.message||e))}
+}
+function installValidatorOverride(){
+ try{window.validarExcel=robustValidate;validarExcel=robustValidate}catch(e){}
+ const input=$('excel');if(!input||input.dataset.robustValidator==='1')return;
+ input.dataset.robustValidator='1';
+ input.onchange=e=>robustValidate(e.target.files?.[0]);
+}
+
 function sessionToken(){
  try{return String(typeof token!=='undefined'?token:sessionStorage.getItem('admToken')||'')}
  catch{return String(sessionStorage.getItem('admToken')||'')}
@@ -117,7 +164,7 @@ async function resilientImport(){
   status('Falha no envio: '+String(e?.message||e)+'. A base anterior foi preservada se a confirmação não foi concluída. Tente novamente.');
  }finally{running=false;if(btn)btn.disabled=false}
 }
-window.__resilientImportVendas=resilientImport;
+window.__resilientImportVendas=resilientImport;installValidatorOverride();setTimeout(installValidatorOverride,250);setTimeout(installValidatorOverride,1000);
 window.atualizarVendas=resilientImport;
 try{atualizarVendas=resilientImport}catch(e){}
 })();
