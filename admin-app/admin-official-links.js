@@ -58,7 +58,7 @@ function syncLegacy(){
  const fr=d.querySelector('iframe');const doc=fr?.contentDocument;if(!doc)return;
  const host=doc.getElementById('admOfficialLinksDynamic');if(!host)return;
  const home=doc.getElementById('cokeHome'),box=host.closest('.box');if(!home||!box)return;
- if(box.parentElement!==home){const first=home.firstElementChild;if(first)first.after(box);else home.appendChild(box)}
+ box.style.display='none';
  if(!loaded){if(!pending&&token()){pending=true;post({action:'list_official_links'}).then(j=>{links=j.links||[];loaded=true;syncLegacy()}).catch(()=>{}).finally(()=>{pending=false})}return}
  const active=links.filter(x=>x.ativo!==false).sort((a,b)=>Number(a.ordem||999)-Number(b.ordem||999));
  host.innerHTML=active.map(x=>'<a href="'+E(x.url)+'" target="_blank" rel="noopener noreferrer" style="text-decoration:none;background:#d80712;color:#fff;border-radius:10px;padding:10px 12px;font-weight:800">'+E(x.icone||'🔗')+' '+E(x.nome)+' ›</a>').join('');
@@ -66,8 +66,8 @@ function syncLegacy(){
 async function open(){const o=ensure();o.classList.add('open');status('Carregando...',true);try{await load();status('',true)}catch(e){status(e.message,false)}}
 function addCard(){
  const fr=d.querySelector('iframe'),doc=fr?.contentDocument;if(!doc)return;
- const home=doc.getElementById('cokeHome');const grid=home?.querySelector('.topicInfo .menuGrid')||home?.querySelector('.menuGrid');if(!grid||doc.getElementById('admOfficialLinksCard'))return;
- const b=doc.createElement('button');b.id='admOfficialLinksCard';b.type='button';b.className='menuCard';b.innerHTML='<span class="mi" style="background:#e30613">🔗</span><span><b>Links Oficiais</b><small>Adicionar, editar e organizar botões oficiais</small></span>';b.onclick=open;grid.insertBefore(b,grid.firstChild)
+ const home=doc.getElementById('cokeHome');const grid=home?.querySelector('.topicInfo .menuGrid');if(!grid||doc.getElementById('admOfficialLinksCard'))return;
+ const b=doc.createElement('button');b.id='admOfficialLinksCard';b.type='button';b.className='menuCard';b.innerHTML='<span class="mi" style="background:#e30613">🔗</span><span><b>Gerenciar Links Oficiais</b><small>Adicionar, editar e organizar botões oficiais</small></span>';b.onclick=open;grid.appendChild(b)
 }
 window.openAdminOfficialLinks=open;
 let tries=0;const timer=setInterval(()=>{addCard();syncLegacy();if(++tries>300)clearInterval(timer)},400);
