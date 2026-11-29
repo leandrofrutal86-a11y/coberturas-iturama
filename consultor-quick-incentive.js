@@ -3,6 +3,7 @@
 const E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let busy=false,last='',lastData=null;
 function css(){if(document.getElementById('qicStyle'))return;const s=document.createElement('style');s.id='qicStyle';s.textContent=`
+#quickIncentiveSlot[hidden],#quickIncentiveConsultor[hidden]{display:none!important}
 #quickIncentiveConsultor{width:min(1180px,calc(100% - 18px));margin:14px auto 20px;background:#fff;border-radius:18px;padding:15px;box-shadow:0 5px 16px #172b400e}
 .qicHead{display:flex;justify-content:space-between;gap:10px;align-items:end}.qicHead h2{margin:0}.qicPeriod{font-size:11px;font-weight:800;color:#667585}
 .qicBlock{margin-top:12px;border:1px solid #dce3e9;border-radius:14px;overflow:hidden}.qicTitle{background:linear-gradient(135deg,#e30613,#8c0007);color:#fff;padding:12px 14px}.qicTitle b{font-size:17px}.qicTitle small{display:block;margin-top:3px}
@@ -13,7 +14,7 @@ function host(){
  const slot=document.getElementById('quickIncentiveSlot');if(!slot)return null;
  let h=document.getElementById('quickIncentiveConsultor');
  if(h&&h.parentElement!==slot){h.remove();h=null}
- if(!h){h=document.createElement('section');h.id='quickIncentiveConsultor';h.hidden=true;slot.appendChild(h)}
+ if(!h){h=document.createElement('section');h.id='quickIncentiveConsultor';h.hidden=true;slot.hidden=true;slot.appendChild(h)}
  return h
 }
 function openClients(title,clientes){
@@ -31,7 +32,7 @@ function openClients(title,clientes){
  ov.classList.add('open')
 }
 function render(j){
- css();lastData=j;const h=host();if(!h)return;const items=j?.items||[];if(!items.length){h.hidden=true;return}
+ css();lastData=j;const h=host();if(!h)return;const items=(j?.items||[]).filter(x=>x.ativo!==false&&x.ativo!==0&&x.ativo!=='false');h.parentElement.hidden=!items.length;if(!items.length){h.hidden=true;h.innerHTML='';return}
  h.hidden=false;
  h.innerHTML='<div class="qicHead"><div><h2>⚡ Acompanhamento Rápido</h2><div class="qicPeriod">Seu acompanhamento • somente sua rota</div></div><b>Rota '+E(j.rota||'')+'</b></div>'+
  items.map(inc=>'<div class="qicBlock"><div class="qicTitle"><b>'+E(inc.nome)+'</b><small>Período considerado: '+E(inc.data_inicio)+' até '+E(inc.data_fim)+'</small></div><div class="qicRows">'+
@@ -52,7 +53,7 @@ async function load(force=false){
    if(force||sig!==last||!document.getElementById('quickIncentiveConsultor')){last=sig;render(j)}
  }catch(e){
    const h=host();
-   if(h){css();h.hidden=false;h.innerHTML='<div class="qicHead"><div><h2>⚡ Acompanhamento Rápido</h2><div class="qicPeriod">Não foi possível carregar agora.</div></div></div><div class="qicBlock" style="padding:12px">'+E(e?.message||'Erro ao carregar incentivo rápido')+'</div>'}
+   if(h){css();h.hidden=true;h.parentElement.hidden=true;h.innerHTML='';lastData=null;last='';}
  }finally{busy=false}
 }
 window.addEventListener('iturama:dashboard-ready',()=>setTimeout(()=>load(true),150));
