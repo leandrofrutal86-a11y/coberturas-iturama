@@ -21,6 +21,17 @@ function css(){
 .cmGroupChild .cmChildInfo{padding:16px 16px 0;display:flex;flex-direction:column;gap:8px;min-width:0}
 .cmGroupChild b{display:block;font-size:18px;line-height:1.15;color:#111827}.cmGroupChild small{color:#475569;font-size:14px;font-weight:800}
 .cmGroupChild .arr{position:absolute;right:14px;bottom:14px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#f1f5f9;font-size:28px;color:#ef1b16}
+@media(max-width:700px){
+  #cmGroupOverlay{padding:12px!important;overflow-x:hidden!important}
+  .cmGroupTop{margin:0 0 12px!important}
+  .cmGroupGrid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;width:100%!important;max-width:100%!important;overflow:visible!important;padding:0 0 18px!important;scroll-snap-type:none!important}
+  .cmGroupChild{box-sizing:border-box!important;flex:none!important;width:100%!important;min-width:0!important;min-height:250px!important;border-radius:18px!important;padding-bottom:12px!important;scroll-snap-align:none!important}
+  .cmGroupChild .cmChildImage{height:145px!important;padding:10px!important}
+  .cmGroupChild .cmChildInfo{padding:11px 11px 0!important;gap:5px!important}
+  .cmGroupChild b{font-size:14px!important;line-height:1.1!important}
+  .cmGroupChild small{font-size:11px!important;line-height:1.15!important;padding-right:30px!important}
+  .cmGroupChild .arr{right:9px!important;bottom:9px!important;width:32px!important;height:32px!important;font-size:23px!important}
+}
 `;document.head.appendChild(s)
 }
 function ensureOverlay(){
