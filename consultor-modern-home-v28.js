@@ -82,7 +82,7 @@ html,body{max-width:100%!important;overflow-x:hidden!important}
 .cmHome{box-sizing:border-box!important;display:grid!important;gap:11px!important;width:auto!important;max-width:100%!important;min-width:0!important;margin:0!important;padding:0!important}
 .cmHello{box-sizing:border-box;width:100%;background:#fff;border:1px solid #e2e8ed;border-radius:18px;padding:12px 14px;box-shadow:0 5px 16px #172b400e;display:flex;align-items:center;gap:11px}
 .cmAvatar{width:46px;height:46px;border-radius:50%;background:#e30613;display:grid;place-items:center;color:#fff;font-size:23px;flex:0 0 auto}.cmHello strong{font-size:19px;color:#172736}.cmHello small{display:block;margin-top:3px;color:#6d7985;font-weight:700;font-size:12px}
-#dash a[href*="imperdoaveis-urla.pages.dev"],#dash a[href*="painel-incentivo-urla.pages.dev"]{display:none!important}
+#dash a:not(.cmOfficialLink)[href*="imperdoaveis-urla.pages.dev"],#dash a:not(.cmOfficialLink)[href*="painel-incentivo-urla.pages.dev"]{display:none!important}
 .cmOfficial{background:#fff;border:1px solid #e0e7ed;border-radius:18px;padding:12px;box-shadow:0 5px 16px #172b400e}
 .cmOfficialHead{display:flex;align-items:center;gap:10px;margin-bottom:10px}.cmOfficialIcon{width:42px;height:42px;border-radius:50%;background:#e30613;color:#fff;display:grid;place-items:center;font-size:21px}.cmOfficialHead b{display:block;font-size:18px;color:#172736}.cmOfficialHead small{display:block;color:#6d7985;font-size:10px;margin-top:2px}
 .cmOfficialLinks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.cmOfficialLink{min-width:0;text-decoration:none!important;background:linear-gradient(135deg,#ee1420,#c9000b);color:#fff!important;border-radius:13px;padding:11px 12px;font-size:12px;font-weight:900;display:flex!important;align-items:center;gap:7px;box-shadow:0 5px 12px #c9001722}.cmOfficialLink span:last-child{margin-left:auto;font-size:20px}
@@ -519,6 +519,7 @@ function openCoveragePage(cat){
 }
 function hideOldPriority(){QA('#dash .wrap > section,#dash .wrap > div').forEach(el=>{if(el.id==='consultorModernHome'||el.classList.contains('tabs')||el.classList.contains('panel')||el.classList.contains('footer'))return;const t=String(el.textContent||'').trim().toUpperCase();if(t.includes('INCENTIVOS PRIORITÁRIOS')&&t.length<160)el.style.setProperty('display','none','important')})}
 function build(){const wrap=Q('#dash .wrap');if(!wrap)return false;css();let home=document.getElementById('consultorModernHome');if(!home){home=document.createElement('section');home.id='consultorModernHome';home.className='cmHome';const tabs=Q('#dash .tabs');wrap.insertBefore(home,tabs||wrap.firstChild)}return true}
+function revenueMarkup(d){const rows=(d.own||[]).filter(x=>x.tipo_regra==='faturamento');return rows.length?'<section class="cmOfficial"><div class="cmSectionTitle"><h3>💰 Faturamento</h3><small>'+E(d.consultor?.rota||'')+'</small></div><div style="overflow:auto"><table style="width:100%;font-size:12px"><thead><tr><th>Categoria</th><th>Meta</th><th>Realizado</th><th>Falta</th><th>%</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+E(x.nome)+'</td><td>'+money(x.meta)+'</td><td>'+money(x.realizado)+'</td><td>'+money(x.falta)+'</td><td>'+num(x.percentual)+'%</td></tr>').join('')+'</tbody></table></div></section>':''}
 function render(){
  if(!build())return;const d=D();if(!d?.own)return;
  const name=d.consultor?.nome||'Consultor';
@@ -537,7 +538,7 @@ function render(){
  '<button id="csrQuickBtn" class="cmAct green" data-act="relatorios-vendas"><span class="ic">📋</span>Relatórios de Vendas</button>'+
  '<button id="calcCuHlBtn" class="cmAct blue" data-act="calculadora-cu-hl"><span class="ic">🧮</span>Calculadora Caixa Unitária / Hectolitros</button>'+
  '</div></div>'+
- '<div id="quickIncentiveSlot"></div>'+ '<div><div class="cmSectionTitle"><h3>Coberturas dos Incentivos</h3><small>↔ arraste para o lado</small></div><div class="cmCarouselShell"><button type="button" class="cmCarouselNav cmCarouselPrev" aria-label="Voltar incentivos">‹</button><div class="cmCarouselViewport"><div class="cmCarousel">'+cards+'</div></div><button type="button" class="cmCarouselNav cmCarouselNext" aria-label="Avançar incentivos">›</button></div></div>'+
+ revenueMarkup(d)+'<div id="quickIncentiveSlot"></div>'+ '<div><div class="cmSectionTitle"><h3>Coberturas dos Incentivos</h3><small>↔ arraste para o lado</small></div><div class="cmCarouselShell"><button type="button" class="cmCarouselNav cmCarouselPrev" aria-label="Voltar incentivos">‹</button><div class="cmCarouselViewport"><div class="cmCarousel">'+cards+'</div></div><button type="button" class="cmCarouselNav cmCarouselNext" aria-label="Avançar incentivos">›</button></div></div>'+
  '<div class="cmOppSection"><button type="button" id="cmOppHomeBtn" class="cmOppBtn"><span class="ico">💡</span><span><b>Oportunidades</b><small>Clientes do dia ou toda a carteira que ainda faltam por categoria</small></span></button></div>';
  document.getElementById('cmPvInput').onkeydown=e=>{if(e.key==='Enter')searchPvHome()};
  const savedDay=(sessionStorage.getItem('pv_dia_visita')||'SEG').toUpperCase();
