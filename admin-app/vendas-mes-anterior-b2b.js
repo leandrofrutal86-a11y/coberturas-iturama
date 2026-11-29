@@ -31,8 +31,8 @@ async function retry(action,body,tries=4,timeout=26000){let last;for(let i=0;i<t
 function ensure(){
  const vendas=q('vendas');if(!vendas||q('prevB2BBox'))return !!q('prevB2BBox');
  const mi=monthInfo(),box=document.createElement('div');box.className='box';box.id='prevB2BBox';box.style.marginTop='18px';
- box.innerHTML='<h2>Vendas do mês anterior • somente Recompra B2B</h2>'+
- '<div class="notice"><b>Uso exclusivo:</b> esta planilha não altera as demais categorias e não altera a Compra B2B. Ela serve somente para completar a <b>RECOMPRA B2B</b>.<br><br>'+
+ box.innerHTML='<h2>Vendas do mês anterior • mesmo modelo da planilha atual</h2>'+
+ '<div class="notice"><b>Modelo aceito:</b> use a mesma planilha de vendas do mês atual, com Cliente, Rota, Razão Social, Material, Marca, Descrição, Qtde, Subcanal, Data Nota Fiscal, Origem, Valor Pago, Tipo de Documento e Categoria.<br><br><b>Uso deste histórico:</b> no mês anterior, o sistema utiliza as linhas B2B somente para completar a <b>RECOMPRA B2B</b>; Valor Pago e demais campos não alteram o faturamento do mês atual.<br><br>'+
  '<b>Regra:</b> se o PV tiver <b>2 ou mais datas B2B no mês atual</b>, já é recompra. Se tiver <b>1 data B2B no mês atual</b>, ele só será acrescentado como recompra quando tiver <b>exatamente 1 data B2B em '+mi.label+'</b>. O mesmo PV conta somente uma vez.</div>'+
  '<div class="upload"><input id="prevB2BFile" type="file" accept=".xlsx,.xls"></div>'+
  '<div id="prevB2BPreview" class="hide"><div class="success">✓ Planilha do mês anterior validada.</div><div class="cards">'+
@@ -57,7 +57,7 @@ async function validate(file){
   const map={};Object.keys(arr[0]).forEach(k=>map[nh(k)]=k);
   const find=(...names)=>names.map(n=>map[nh(n)]).find(Boolean);
   const cPv=find('Cliente','PV','Código Cliente','Cod Cliente'),cRoute=find('Rota','Rota Consultor'),cDate=find('Data Nota Fiscal','Data da Nota Fiscal','Data','Data Faturamento','Data Emissão'),cOrigin=find('Origem','Origem Venda','Fonte');
-  if(!cPv||!cRoute||!cDate||!cOrigin)throw Error('A planilha precisa ter Cliente/PV, Rota, Data da Nota Fiscal e Origem.');
+  if(!cPv||!cRoute||!cDate||!cOrigin)throw Error('A planilha precisa ter Cliente, Rota, Data Nota Fiscal e Origem. O novo modelo completo também pode trazer Valor Pago, Tipo de Documento e Categoria.');
   const mi=monthInfo(),uniq=new Map();
   let b2bLines=0,otherMonth=0;
   for(const r of arr){
