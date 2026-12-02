@@ -18,8 +18,10 @@ function css(){if(document.getElementById('matV2Style'))return;const s=document.
 `;document.head.appendChild(s)}
 function build(){if(document.getElementById('matV2Overlay'))return;document.body.insertAdjacentHTML('beforeend',`<div id="matV2Overlay" class="matV2Overlay"><div class="matV2Top"><h2>📚 Materiais de Apoio</h2><button id="matV2Close">Fechar</button></div><div id="matV2Body" class="matV2Body"><div class="matV2Empty">Carregando...</div></div></div><div id="matV2Toast" class="matV2Toast"></div>`);document.getElementById('matV2Close').onclick=()=>document.getElementById('matV2Overlay').classList.remove('show')}
 function toast(t){const e=document.getElementById('matV2Toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1800)}
+async function verifiedPdf(u){if(!u||u.startsWith('legacy:'))throw Error('Arquivo indisponível');const r=await fetch(u);if(!r.ok)throw Error('Arquivo indisponível');const b=await r.blob();if(await b.slice(0,5).text()!=='%PDF-')throw Error('O endereço não retornou um PDF válido');return new Blob([b],{type:'application/pdf'})}
+async function pdfAction(u,name,open){const w=open?window.open('','_blank'):null;try{const b=await verifiedPdf(u),o=URL.createObjectURL(b);if(w)w.location.href=o;else{const a=document.createElement('a');a.href=o;a.download=name;document.body.appendChild(a);a.click();a.remove()}setTimeout(()=>URL.revokeObjectURL(o),120000)}catch(e){if(w)w.close();toast(e.message)}}
 async function blobDownload(url,name){try{toast('Preparando download...');let p=downloadCache.get(url);if(!p){p=fetch(url,{cache:'force-cache'}).then(r=>{if(!r.ok)throw Error();return r.blob()});downloadCache.set(url,p)}const b=await p,o=URL.createObjectURL(b),a=document.createElement('a');a.href=o;a.download=name;document.body.appendChild(a);a.click();a.remove();toast('Download iniciado.');setTimeout(()=>URL.revokeObjectURL(o),5000)}catch{downloadCache.delete(url);const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.download=name;document.body.appendChild(a);a.click();a.remove()}}
-async function copyText(t){try{await navigator.clipboard.writeText(t);toast('Link copiado.')}catch{const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast('Link copiado.')}}
+async function copyText(t){try{await navigator.clipboard.writeText(t);toast('Link copiado.')}catch{const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();toast(ok?'Link copiado.':'Não foi possível copiar o link.')}}
 function cardHtml(i){
  const seq=Number(i.ordem||0)||1,kind=i.tipo==='imagem'?'🖼️ Imagem':i.tipo==='pdf'?'📄 PDF':'🔗 Link';
  let media='',actions='';
@@ -29,7 +31,7 @@ function cardHtml(i){
  }else if(i.tipo==='pdf'){
   actions=`<button class="matV2Btn" data-open-pdf="${i.id}">📄 Abrir PDF</button><button class="matV2Btn alt" data-dl-pdf="${i.id}">⬇ Baixar PDF</button>`;
  }else{
-  actions=`<button class="matV2Btn light" data-copy-link="${i.id}">📋 Copiar link</button><a class="matV2Btn" href="${E(i.resolved||i.url)}" target="_blank" rel="noopener">Abrir</a>`;
+  actions=`<button class="matV2Btn light" data-copy-link="${i.id}">📋 Copiar link</button><a class="matV2Btn" href="${E(i.resolved||i.url)}" target="_blank" rel="noopener">🔗 Abrir link</a>`;
  }
  return `<article class="matV2Item"><div class="matV2OrderLine"><span class="matV2Seq">${seq}</span><span class="matV2Kind">${kind}</span></div><h4>${E(i.nome)}</h4>${i.descricao?`<p>${E(i.descricao)}</p>`:''}${media}<div class="matV2Actions">${actions}</div></article>`;
 }
@@ -43,7 +45,7 @@ async function render(){
   group.innerHTML=`<div class="matV2Head"><div class="matV2Cover">${f.imagem_url?`<img src="${E(f.imagem_url)}" alt="" loading="${fi===0?'eager':'lazy'}" decoding="async" fetchpriority="${fi===0?'high':'auto'}">`:E(f.icone||'📚')}</div><div class="matV2HeadText"><b>${E(f.nome)}</b><small>${items.length} material(is)</small></div><div class="matV2Arrow">⌄</div></div><div class="matV2Content">${items.length?`<div class="matV2Grid">${items.map(cardHtml).join('')}</div>`:'<div class="matV2Empty">Nenhum material nesta categoria.</div>'}</div>`;
   body.appendChild(group);group.querySelector('.matV2Head').onclick=()=>group.classList.toggle('open');
   const content=group.querySelector('.matV2Content');
-  items.forEach(r=>{const u=r.resolved||r.url;content.querySelector(`[data-dl-img="${r.id}"]`)?.addEventListener('click',()=>blobDownload(u,(r.nome||'imagem')+'.png'));content.querySelector(`[data-open-pdf="${r.id}"]`)?.addEventListener('click',()=>window.open(u,'_blank','noopener'));content.querySelector(`[data-dl-pdf="${r.id}"]`)?.addEventListener('click',()=>blobDownload(u,(r.nome||'material')+'.pdf'));content.querySelector(`[data-copy-link="${r.id}"]`)?.addEventListener('click',()=>copyText(u))})
+  items.forEach(r=>{const u=r.resolved||r.url;content.querySelector(`[data-dl-img="${r.id}"]`)?.addEventListener('click',()=>blobDownload(u,(r.nome||'imagem')+'.png'));content.querySelector(`[data-open-pdf="${r.id}"]`)?.addEventListener('click',()=>pdfAction(u,(r.nome||'material')+'.pdf',true));content.querySelector(`[data-dl-pdf="${r.id}"]`)?.addEventListener('click',()=>pdfAction(u,(r.nome||'material')+'.pdf',false));content.querySelector(`[data-copy-link="${r.id}"]`)?.addEventListener('click',()=>copyText(u))})
  }
 }
 async function open(){css();build();const ov=document.getElementById('matV2Overlay'),body=document.getElementById('matV2Body');ov.classList.add('show');try{if(ready){await render();if(Date.now()-lastLoad>=CACHE_MS)api(true).then(render).catch(()=>{})}else{body.innerHTML='<div class="matV2Empty">Carregando materiais...</div>';await api();await render()}}catch(e){body.innerHTML=`<div class="matV2Empty">${E(e.message)}</div>`}}
