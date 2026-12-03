@@ -36,7 +36,21 @@
       .vfOk{color:#087249;font-weight:900}.vfBad{color:#c8151d;font-weight:900}.vfDetail{display:block;font-size:11px;color:#5d6c7a;margin-top:3px;font-weight:700}
       .vfClientLoading{padding:30px;text-align:center;font-weight:900;color:#667788}
       #visitasClientesFix .vfUpload{border:2px dashed #ccd3da;border-radius:12px;padding:14px;background:#fafbfc;margin:12px 0}
-      @media(max-width:760px){
+      @media(min-width:761px){
+        #visitasClientesFix,#visitasClientesFix .box{min-width:0;max-width:100%;box-sizing:border-box}
+        #visitasClientesFix .vfTableWrap{display:block;width:100%;max-width:100%;max-height:55vh;min-height:0;overflow:scroll!important;scrollbar-width:auto!important;scrollbar-color:#778797 #e5eaf0;position:relative;box-sizing:border-box}
+        #visitasClientesFix .vfTableWrap::-webkit-scrollbar{width:16px;height:16px;display:block}
+        #visitasClientesFix .vfTableWrap::-webkit-scrollbar-thumb{background:#778797;border:3px solid #e5eaf0;border-radius:8px}
+        #visitasClientesFix .vfTableWrap::-webkit-scrollbar-track,#visitasClientesFix .vfTableWrap::-webkit-scrollbar-corner{background:#e5eaf0}
+        #visitasClientesFix table{min-width:1250px!important;max-width:none!important;table-layout:auto!important}
+        #visitasClientesFix .vfScrollHint{display:block;color:#536575;font-size:12px;margin:8px 0}
+        html:has(#visitasClientesFix:not(.hide)){overflow-y:scroll!important;scrollbar-width:auto!important}
+        body:has(#visitasClientesFix:not(.hide)){overflow-x:hidden!important;padding-bottom:110px!important}
+        #app:has(#visitasClientesFix:not(.hide))>.wrap{min-width:0!important;width:auto!important;box-sizing:border-box;padding-bottom:110px!important}
+        body:has(#visitasClientesFix:not(.hide)) #admBottomNav{right:20px;left:auto;transform:none;width:min(760px,calc(100% - 40px))}
+      }
+      @media(max-width:760px){#visitasClientesFix .vfScrollHint{display:none}
+
         #visitasClientesFix .box{padding:10px!important}
         #visitasClientesFix .vfTop{display:block}
         #visitasClientesFix .vfTop .red{width:100%;margin-top:8px}
@@ -80,7 +94,7 @@
         <div id="vfAddressPanel" class="vfUpload hide"><b>Relatório de Endereços</b><p class="small">Selecione a rota e os dias. Cada dia começa em uma nova página.</p><label>Rota</label><select id="vfAddressRoute"><option value="ALL">Todas as rotas</option></select><label>Dia de visita</label><select id="vfAddressDay"><option value="ALL">Todos os dias</option><option value="SEG">Segunda-feira</option><option value="TER">Terça-feira</option><option value="QUA">Quarta-feira</option><option value="QUI">Quinta-feira</option><option value="SEX">Sexta-feira</option></select><button id="vfAddressPrint" class="red" style="width:100%;margin-top:12px">Gerar PDF / Imprimir</button><div id="vfAddressStatus" class="small" aria-live="polite"></div></div>
         <div class="vfFilters"><div><label>Rota</label><select id="vfRota"><option value="ALL">Todas as rotas</option></select></div><div><label>Dia de visita</label><select id="vfDia"><option value="ALL">Todos os dias</option><option>SEG</option><option>TER</option><option>QUA</option><option>QUI</option><option>SEX</option></select></div><div><label>Pesquisar cliente</label><input id="vfBusca" placeholder="PV, razão, cidade ou endereço"></div></div>
         <div id="vfInfo" class="vfInfo">Carregando clientes...</div>
-        <div class="vfTableWrap"><table><thead><tr><th>Ordem</th><th>Dia</th><th>PV</th><th>Rota</th><th>Razão Social</th><th>Subcanal</th><th>Frequência</th><th>Cidade</th><th>Endereço</th><th>Telefone</th></tr></thead><tbody id="vfTb"><tr><td colspan="10">Carregando...</td></tr></tbody></table></div>
+        <p class="vfScrollHint">Use as barras de rolagem abaixo e à direita da tabela para visualizar todos os clientes e colunas.</p><div class="vfTableWrap" tabindex="0" aria-label="Tabela de clientes com rolagem horizontal e vertical"><table><thead><tr><th>Ordem</th><th>Dia</th><th>PV</th><th>Rota</th><th>Razão Social</th><th>Subcanal</th><th>Frequência</th><th>Cidade</th><th>Endereço</th><th>Telefone</th></tr></thead><tbody id="vfTb"><tr><td colspan="10">Carregando...</td></tr></tbody></table></div>
       </div>`;
       wrap.appendChild(sec);
       $('vfRota').onchange=render;$('vfDia').onchange=render;$('vfBusca').oninput=render;
