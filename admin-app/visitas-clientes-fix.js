@@ -202,7 +202,7 @@ function syncAddressRoutes(){const sel=$('vfAddressRoute'),src=$('vfRota');if(!s
       if(rota)req.rota=String(rota).trim();
       const r=await admPost(req);
       if(!r?.found){body.innerHTML='<div class="vfClientLoading">PV não encontrado na base atual.</div>';return}
-      const cats=(r.categorias||[]).filter(x=>!x?.nao_aplicavel);
+      const cats=(r.categorias||[]).filter(x=>!x?.nao_aplicavel && String(x?.tipo_regra||'').trim().toLowerCase()!=='faturamento' && !/faturamento/i.test(x?.nome||'') && !/^salarial\s+ssd$/i.test(String(x?.nome||'').trim()));
       body.innerHTML='<section class="vfClientHead"><b>PV '+esc(r.cliente?.pv||pv)+' - '+esc(r.cliente?.razao||'')+'</b><small>Rota: '+esc(r.cliente?.rota||rota||'')+' • Subcanal: '+esc(r.cliente?.subcanal||'-')+'</small></section><section class="vfClientTable"><table><thead><tr><th>Categoria</th><th>Situação</th></tr></thead><tbody>'+cats.map(x=>'<tr><td><b>'+esc(x.nome||'')+'</b></td><td class="'+(x.realizado?'vfOk':'vfBad')+'">'+(x.realizado?'✓ REALIZADO':'✕ NÃO REALIZADO')+'<span class="vfDetail">'+esc(catDetail(x))+'</span></td></tr>').join('')+'</tbody></table></section>';
     }catch(e){body.innerHTML='<div class="vfClientLoading">'+esc(e.message||'Não foi possível consultar o cliente.')+'</div>'}
   }
