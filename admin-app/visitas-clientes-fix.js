@@ -76,6 +76,8 @@
       sec.innerHTML=`<div class="box">
         <div class="vfTop"><div><h2 style="margin:0 0 5px">📍 Visita de Clientes</h2><p class="small" style="margin:0">Clientes por rota, dia, sequência e frequência de visita.</p></div><button id="vfOpenUpload" class="red">⬆️ Atualizar Base de Clientes</button></div>
         <div id="vfUpload" class="vfUpload hide"><b>Atualizar Base de Clientes</b><p class="small">Anexe a planilha Excel da base de clientes. Ao concluir, a nova base passa a ser usada nesta tela.</p><input id="vfExcel" type="file" accept=".xlsx,.xls"><div class="action" style="margin-top:10px"><button id="vfImport" class="red">IMPORTAR BASE</button><button id="vfCancel">CANCELAR</button></div><div id="vfImportStatus" class="small" style="margin-top:8px"></div></div>
+        <button id="vfAddressToggle" class="red" style="width:100%;margin-top:10px">📋 Relatório de Conferência de Endereços</button>
+        <div id="vfAddressPanel" class="vfUpload hide"><b>Relatório de Endereços</b><p class="small">Selecione a rota e os dias. Cada dia começa em uma nova página.</p><label>Rota</label><select id="vfAddressRoute"><option value="ALL">Todas as rotas</option></select><label>Dia de visita</label><select id="vfAddressDay"><option value="ALL">Todos os dias</option><option value="SEG">Segunda-feira</option><option value="TER">Terça-feira</option><option value="QUA">Quarta-feira</option><option value="QUI">Quinta-feira</option><option value="SEX">Sexta-feira</option></select><button id="vfAddressPrint" class="red" style="width:100%;margin-top:12px">Gerar PDF / Imprimir</button><div id="vfAddressStatus" class="small" aria-live="polite"></div></div>
         <div class="vfFilters"><div><label>Rota</label><select id="vfRota"><option value="ALL">Todas as rotas</option></select></div><div><label>Dia de visita</label><select id="vfDia"><option value="ALL">Todos os dias</option><option>SEG</option><option>TER</option><option>QUA</option><option>QUI</option><option>SEX</option></select></div><div><label>Pesquisar cliente</label><input id="vfBusca" placeholder="PV, razão, cidade ou endereço"></div></div>
         <div id="vfInfo" class="vfInfo">Carregando clientes...</div>
         <div class="vfTableWrap"><table><thead><tr><th>Ordem</th><th>Dia</th><th>PV</th><th>Rota</th><th>Razão Social</th><th>Subcanal</th><th>Frequência</th><th>Cidade</th><th>Endereço</th><th>Telefone</th></tr></thead><tbody id="vfTb"><tr><td colspan="10">Carregando...</td></tr></tbody></table></div>
@@ -85,6 +87,7 @@
       $('vfOpenUpload').onclick=()=>{$('vfUpload').classList.toggle('hide');$('vfImportStatus').textContent=''};
       $('vfCancel').onclick=()=>$('vfUpload').classList.add('hide');
       $('vfImport').onclick=importExcel;
+      $('vfAddressToggle').onclick=()=>{$('vfAddressPanel').classList.toggle('hide');syncAddressRoutes()};$('vfAddressPrint').onclick=addressReport;
     }
     return true;
   }
@@ -127,7 +130,23 @@
     const sel=$('vfRota');if(!sel)return;const old=sel.value||'ALL';
     const rs=[...new Set(rows.map(x=>String(x.Rota||'').trim()).filter(Boolean))].sort();
     sel.innerHTML='<option value="ALL">Todas as rotas</option>'+rs.map(r=>`<option value="${esc(r)}">${esc(r)}</option>`).join('');
-    sel.value=rs.includes(old)?old:'ALL';
+    sel.value=rs.includes(old)?old:'ALL';syncAddressRoutes();
+  }
+function syncAddressRoutes(){const sel=$('vfAddressRoute'),src=$('vfRota');if(!sel||!src)return;const old=sel.value;sel.innerHTML=src.innerHTML;sel.value=[...sel.options].some(o=>o.value===old)?old:'ALL'}
+  async function addressReport(){
+    const status=$('vfAddressStatus'),btn=$('vfAddressPrint'),route=$('vfAddressRoute').value,day=$('vfAddressDay').value;
+    const w=window.open('','_blank');if(!w){status.textContent='Permita abrir novas abas para gerar o relatório.';return}
+    btn.disabled=true;status.textContent='Consultando a base atualizada...';
+    try{
+      w.document.write('<title>Relatório de endereços</title><p>Carregando base atualizada...</p>');
+      const j=await api('list');if(!Array.isArray(j.rows)||!j.rows.length)throw Error('A base online não retornou clientes. Tente novamente.');
+      const data=j.rows.map(mapOnline).filter(x=>route==='ALL'||String(x.Rota).trim()===route);
+      const days=['SEG','TER','QUA','QUI','SEX'],names=['Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira'];
+      const groups=(day==='ALL'?days:[day]).map(d=>({name:names[days.indexOf(d)],day:d,items:data.filter(x=>Number(x[d])>0).sort((a,b)=>String(a.Rota).localeCompare(String(b.Rota),'pt-BR')||Number(a[d])-Number(b[d])||String(a.Cliente).localeCompare(String(b.Cliente)))}));
+      if(day==='ALL'){const missing=data.filter(x=>!days.some(d=>Number(x[d])>0));if(missing.length)groups.push({name:'Sem dia de visita cadastrado',day:'-',items:missing.sort((a,b)=>String(a.Rota).localeCompare(String(b.Rota)))})}
+      const sections=groups.map(g=>'<section><h1>Conferência de Endereços de Clientes</h1><h2>'+esc(g.name)+'</h2><p>'+esc(route==='ALL'?'Todas as rotas':'Rota '+route)+' • '+g.items.length+' visitas/clientes • Emissão: '+new Date().toLocaleDateString('pt-BR')+'</p><p>Confira o endereço cadastrado e marque Sim ou Não. Em caso de divergência, anote a correção.</p><table><colgroup><col style="width:5%"><col style="width:6%"><col style="width:7%"><col style="width:8%"><col style="width:23%"><col style="width:13%"><col style="width:24%"><col style="width:7%"><col style="width:7%"></colgroup><thead><tr><th>Ordem</th><th>Dia</th><th>Rota</th><th>PV</th><th>Razão Social</th><th>Cidade</th><th>Endereço cadastrado</th><th colspan="2">Endereço correto?</th></tr><tr><th colspan="7"></th><th>Sim</th><th>Não</th></tr></thead><tbody>'+ (g.items.length?g.items.map(x=>'<tr><td>'+esc(g.day==='-'?'':x[g.day])+'</td><td>'+esc(g.day)+'</td><td>'+esc(x.Rota)+'</td><td>'+esc(x.Cliente)+'</td><td>'+esc(x['Razão Social'])+'</td><td>'+esc(x.Cidade||'Não informado')+'</td><td>'+esc(x['Endereço']||'Não informado')+'</td><td class="check"><span></span></td><td class="check"><span></span></td></tr>').join(''):'<tr><td colspan="9">Nenhum cliente neste dia.</td></tr>')+'</tbody></table><p class="notes">Observações / correções: __________________________________________________________________________________</p></section>').join('');
+      w.document.open();w.document.write('<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Conferência de Endereços</title><style>@page{size:A4 landscape;margin:10mm}*{box-sizing:border-box}body{font:11px Arial,sans-serif;color:#111;margin:0}h1{font-size:19px;margin:0 0 5px}h2{font-size:16px;margin:0}p{margin:6px 0}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #777;padding:5px;overflow-wrap:anywhere;vertical-align:middle}th{background:#eee;text-align:left}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}.check{text-align:center}.check span{display:inline-block;width:13px;height:13px;border:1px solid #111}section+section{break-before:page;page-break-before:always}.notes{margin-top:12px}.toolbar{padding:12px;background:#eee;margin-bottom:12px}@media print{.toolbar{display:none}}@media screen{body{padding:12px;min-width:850px}section{margin-bottom:30px}}</style></head><body><div class="toolbar"><button onclick="window.print()">Imprimir / Salvar como PDF</button></div>'+sections+'</body></html>');w.document.close();w.focus();status.textContent='Relatório gerado. Na nova aba, escolha Imprimir ou Salvar como PDF.';
+    }catch(e){w.close();status.textContent=e.message||'Não foi possível gerar o relatório.'}finally{btn.disabled=false}
   }
   function phone(v){const t=String(v||'').trim();if(!t)return '-';const d=t.replace(/\D/g,'');return d.length>=8?`<a class="vfPhone" href="tel:${esc(d)}">☎ ${esc(t)}</a>`:esc(t)}
   async function admPost(payload){
