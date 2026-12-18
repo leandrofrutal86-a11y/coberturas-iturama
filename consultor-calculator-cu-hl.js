@@ -23,7 +23,7 @@ function fmt2(n){return trunc2(n).toLocaleString('pt-BR',{minimumFractionDigits:
 function fmtMl(ml){return ml>=1000&&ml%1000===0?(ml/1000)+' L':ml+' ml'}
 function renderPacks(){
  const type=$('cchType').value,size=$('cchSize'),units=$('cchUnits');
- const cuSizes=[200,220,290,310,350,600,1000,1500,2000,2500,3000];
+ const cuSizes=[200,220,290,310,350,500,600,1000,1500,2000,2500,3000];
  const hlSizes=[330,350,355,473,600];
  const sizes=type==='HL'?hlSizes:cuSizes;
  size.innerHTML=sizes.map(v=>'<option value="'+v+'">'+fmtMl(v)+'</option>').join('');
