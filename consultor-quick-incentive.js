@@ -34,11 +34,11 @@ function openClients(title,clientes){
 function render(j){
  css();lastData=j;const h=host();if(!h)return;const items=(j?.items||[]).filter(x=>x.ativo!==false&&x.ativo!==0&&x.ativo!=='false');h.parentElement.hidden=!items.length;if(!items.length){h.hidden=true;h.innerHTML='';return}
  h.hidden=false;
- h.innerHTML='<div class="qicHead"><div><h2>⚡ Acompanhamento Rápido</h2><div class="qicPeriod">Seu acompanhamento • somente sua rota</div></div><b>Rota '+E(j.rota||'')+'</b></div>'+
+ h.innerHTML='<div class="qicHead"><div><h2>⚡ Acompanhamento Rápido</h2><div class="qicPeriod">Seu acompanhamento • sua rota e meta coletiva quando definida</div></div><b>Rota '+E(j.rota||'')+'</b></div>'+
  items.map(inc=>'<div class="qicBlock"><div class="qicTitle"><b>'+E(inc.nome)+'</b><small>Período considerado: '+E(inc.data_inicio)+' até '+E(inc.data_fim)+'</small></div><div class="qicRows">'+
  (inc.categorias||[]).map(r=>{
-   const useMeta=inc.usar_meta===true,ok=Number(r.meta)>0&&Number(r.realizado)>=Number(r.meta);
-   const metrics=useMeta
+   const modo=inc.modo_meta||(inc.usar_meta===true?'individual':'sem_meta'),useMeta=modo==='individual',ok=Number(r.meta)>0&&Number(r.realizado)>=Number(r.meta),teamOk=Number(r.falta_equipe||0)===0;
+   const metrics=modo==='equipe'?'<div class="qicOnlyReal"><span>REALIZADO NA SUA ROTA</span><strong>'+Number(r.realizado||0)+'</strong></div><div style="margin-top:10px;font-size:12px;font-weight:800;color:#64748b">META COLETIVA — EQUIPE</div><div class="qicMetrics"><div class="qicMetric"><small>Meta equipe</small><strong>'+Number(r.meta_equipe||0)+'</strong></div><div class="qicMetric qicReal"><small>Real equipe</small><strong>'+Number(r.realizado_equipe||0)+'</strong></div><div class="qicMetric"><small>Falta equipe</small><strong class="'+(teamOk?'qicGood':'qicBad')+'">'+Number(r.falta_equipe||0)+'</strong></div></div>':useMeta
     ?'<div class="qicMetrics"><div class="qicMetric"><small>Meta</small><strong>'+Number(r.meta||0)+'</strong></div><div class="qicMetric qicReal"><small>Realizado</small><strong>'+Number(r.realizado||0)+'</strong></div><div class="qicMetric"><small>Falta</small><strong class="'+(ok?'qicGood':'qicBad')+'">'+Number(r.falta||0)+'</strong></div></div>'
     :'<div class="qicOnlyReal"><span>REALIZADO NO PERÍODO</span><strong>'+Number(r.realizado||0)+'</strong></div>';
    return '<div class="qicRow"><div class="qicRowTop"><b>'+E(r.nome)+'</b><button type="button" class="qicListBtn" data-inc="'+E(inc.id)+'" data-item="'+E(r.item_id)+'">Listar clientes</button></div>'+metrics+'</div>'
