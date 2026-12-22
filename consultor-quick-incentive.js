@@ -1,6 +1,8 @@
 (()=>{
 'use strict';
 const E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const qty=v=>new Intl.NumberFormat('pt-BR',{maximumFractionDigits:6}).format(Number(v||0));
+const metric=(r,v)=>r?.tipo_regra==='volume'?qty(v)+' cx':String(Number(v||0));
 let busy=false,last='',lastData=null;
 function css(){if(document.getElementById('qicStyle'))return;const s=document.createElement('style');s.id='qicStyle';s.textContent=`
 #quickIncentiveSlot[hidden],#quickIncentiveConsultor[hidden]{display:none!important}
@@ -17,7 +19,7 @@ function host(){
  if(!h){h=document.createElement('section');h.id='quickIncentiveConsultor';h.hidden=true;slot.hidden=true;slot.appendChild(h)}
  return h
 }
-function openClients(title,clientes){
+function openClients(title,clientes,tipo){
  let ov=document.getElementById('qicClientsOverlay');
  if(!ov){ov=document.createElement('div');ov.id='qicClientsOverlay';ov.className='qicOverlay';ov.innerHTML='<div class="qicSheet"><div class="qicTop"><div><b id="qicClientTitle">Clientes realizados</b><small id="qicClientCount"></small></div><button type="button" id="qicClientClose">Fechar</button></div><div id="qicClientBody" class="qicBody"></div></div>';document.body.appendChild(ov);document.getElementById('qicClientClose').onclick=()=>ov.classList.remove('open');ov.onclick=e=>{if(e.target===ov)ov.classList.remove('open')}}
  document.getElementById('qicClientTitle').textContent=title||'Clientes realizados';
@@ -27,7 +29,7 @@ function openClients(title,clientes){
    const marca=(x.marcas||[]).length?'<small>Marca: '+E((x.marcas||[]).join(', '))+'</small>':'';
    const codigo=(x.materiais||[]).length?'<small>Código: '+E((x.materiais||[]).join(', '))+'</small>':'';
    const desc=(x.descricoes||[]).length?'<small>Produto: '+E((x.descricoes||[]).join(', '))+'</small>':'';
-   return '<div class="qicClient"><b>'+E(x.pv)+' - '+E(x.razao||'Cliente')+'</b><small>Data: '+E(x.data||'')+'</small>'+marca+codigo+desc+'</div>'
+   return '<div class="qicClient"><b>'+E(x.pv)+' - '+E(x.razao||'Cliente')+'</b><small>Data: '+E(x.data||'')+'</small>'+(tipo==='volume'?'<small><b>Volume: '+qty(x.quantidade)+' cx</b></small>':'')+marca+codigo+desc+'</div>'
  }).join(''):'<div class="qicClient">Nenhum cliente realizado.</div>';
  ov.classList.add('open')
 }
@@ -38,12 +40,12 @@ function render(j){
  items.map(inc=>'<div class="qicBlock"><div class="qicTitle"><b>'+E(inc.nome)+'</b><small>Período considerado: '+E(inc.data_inicio)+' até '+E(inc.data_fim)+'</small></div><div class="qicRows">'+
  (inc.categorias||[]).map(r=>{
    const modo=inc.modo_meta||(inc.usar_meta===true?'individual':'sem_meta'),useMeta=modo==='individual',ok=Number(r.meta)>0&&Number(r.realizado)>=Number(r.meta),teamOk=Number(r.falta_equipe||0)===0;
-   const metrics=modo==='equipe'?'<div class="qicOnlyReal"><span>REALIZADO NA SUA ROTA</span><strong>'+Number(r.realizado||0)+'</strong></div><div style="margin-top:10px;font-size:12px;font-weight:800;color:#64748b">META COLETIVA — EQUIPE</div><div class="qicMetrics"><div class="qicMetric"><small>Meta equipe</small><strong>'+Number(r.meta_equipe||0)+'</strong></div><div class="qicMetric qicReal"><small>Real equipe</small><strong>'+Number(r.realizado_equipe||0)+'</strong></div><div class="qicMetric"><small>Falta equipe</small><strong class="'+(teamOk?'qicGood':'qicBad')+'">'+Number(r.falta_equipe||0)+'</strong></div></div>':useMeta
-    ?'<div class="qicMetrics"><div class="qicMetric"><small>Meta</small><strong>'+Number(r.meta||0)+'</strong></div><div class="qicMetric qicReal"><small>Realizado</small><strong>'+Number(r.realizado||0)+'</strong></div><div class="qicMetric"><small>Falta</small><strong class="'+(ok?'qicGood':'qicBad')+'">'+Number(r.falta||0)+'</strong></div></div>'
-    :'<div class="qicOnlyReal"><span>REALIZADO NO PERÍODO</span><strong>'+Number(r.realizado||0)+'</strong></div>';
-   return '<div class="qicRow"><div class="qicRowTop"><b>'+E(r.nome)+'</b><button type="button" class="qicListBtn" data-inc="'+E(inc.id)+'" data-item="'+E(r.item_id)+'">Listar clientes</button></div>'+metrics+'</div>'
+   const metrics=modo==='equipe'?'<div class="qicOnlyReal"><span>REALIZADO NA SUA ROTA</span><strong>'+metric(r,r.realizado)+'</strong></div><div style="margin-top:10px;font-size:12px;font-weight:800;color:#64748b">META COLETIVA — EQUIPE</div><div class="qicMetrics"><div class="qicMetric"><small>Meta equipe</small><strong>'+metric(r,r.meta_equipe)+'</strong></div><div class="qicMetric qicReal"><small>Real equipe</small><strong>'+metric(r,r.realizado_equipe)+'</strong></div><div class="qicMetric"><small>Falta equipe</small><strong class="'+(teamOk?'qicGood':'qicBad')+'">'+metric(r,r.falta_equipe)+'</strong></div></div>':useMeta
+    ?'<div class="qicMetrics"><div class="qicMetric"><small>Meta</small><strong>'+metric(r,r.meta)+'</strong></div><div class="qicMetric qicReal"><small>Realizado</small><strong>'+metric(r,r.realizado)+'</strong></div><div class="qicMetric"><small>Falta</small><strong class="'+(ok?'qicGood':'qicBad')+'">'+metric(r,r.falta)+'</strong></div></div>'
+    :'<div class="qicOnlyReal"><span>REALIZADO NO PERÍODO</span><strong>'+metric(r,r.realizado)+'</strong></div>';
+   return '<div class="qicRow"><div class="qicRowTop"><b>'+E(r.nome)+'<small style="display:block;font-size:11px;color:#64748b">'+(r.tipo_regra==='volume'?'Volume (caixas)':'Cobertura (clientes)')+'</small></b><button type="button" class="qicListBtn" data-inc="'+E(inc.id)+'" data-item="'+E(r.item_id)+'">Listar clientes</button></div>'+metrics+'</div>'
  }).join('')+'</div></div>').join('');
- h.querySelectorAll('.qicListBtn').forEach(b=>b.onclick=()=>{const inc=items.find(x=>String(x.id)===String(b.dataset.inc)),row=inc?.categorias?.find(x=>String(x.item_id)===String(b.dataset.item));openClients((inc?.nome||'Incentivo')+' • '+(row?.nome||''),row?.clientes||[])})
+ h.querySelectorAll('.qicListBtn').forEach(b=>b.onclick=()=>{const inc=items.find(x=>String(x.id)===String(b.dataset.inc)),row=inc?.categorias?.find(x=>String(x.item_id)===String(b.dataset.item));openClients((inc?.nome||'Incentivo')+' • '+(row?.nome||''),row?.clientes||[],row?.tipo_regra)})
 }
 window.__renderQuickIncentive=()=>{if(lastData)render(lastData);else load(true)};
 async function load(force=false){

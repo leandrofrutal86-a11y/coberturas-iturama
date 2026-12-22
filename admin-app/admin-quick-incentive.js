@@ -4,6 +4,8 @@ const API='https://harlrfhukjvhpufwhtep.supabase.co/functions/v1/admin-api';
 const $=id=>document.getElementById(id);
 const E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let state={items:[],consultores:[],marcas:[]},editing=null,draftCats=[];
+const resultType=c=>c?.tipo_regra==='volume'?'volume':'cobertura';
+const unit=c=>resultType(c)==='volume'?'caixas':'clientes';
 const mode=()=> $('qiaModoMeta')?.value||'sem_meta';
 const savedMode=x=>['individual','equipe','sem_meta'].includes(x?.modo_meta)?x.modo_meta:(x?.usar_meta===true?'individual':'sem_meta');
 const modeLabel=x=>({individual:'Meta individual',equipe:'Meta da equipe',sem_meta:'Sem meta'}[savedMode(x)]);
@@ -28,10 +30,10 @@ function css(){
 }
 function newCat(src=null){
  return src?{
-  nome:src.nome||'',tipo:src.tipo||'codigo',
+  nome:src.nome||'',tipo:src.tipo||'codigo',tipo_regra:resultType(src),
   valores:Array.isArray(src.valores)?[...src.valores]:[],
   meta_equipe:Number(src.meta_equipe||0),metas:Object.fromEntries((src.metas||[]).map(m=>[String(m.rota),Number(m.meta||0)]))
- }:{nome:'',tipo:'codigo',valores:[],metas:{},meta_equipe:0}
+ }:{nome:'',tipo:'codigo',tipo_regra:'cobertura',valores:[],metas:{},meta_equipe:0}
 }
 function renderCats(){
  const host=$('qiaCats');if(!host)return;
@@ -50,12 +52,13 @@ function renderCats(){
    </div>
    <button type="button" class="qiaRemove" data-remove="${i}">EXCLUIR CATEGORIA</button>
   </div>
-  ${mode()==='individual'?'<div class="qiaTableWrap"><table class="qiaTable"><thead><tr><th>Consultor / Rota</th><th>Meta</th></tr></thead><tbody>'+state.consultores.map(x=>'<tr><td><b>'+E(x.rota)+'</b> - '+E(x.nome)+'</td><td><input type="number" min="0" step="1" data-meta-rota="'+E(x.rota)+'" value="'+Number(c.metas?.[x.rota]||0)+'"></td></tr>').join('')+'</tbody></table></div>':mode()==='equipe'?'<div style="margin-top:12px;max-width:400px"><label>Meta da equipe — '+E(c.nome||'categoria')+'</label><input type="number" min="0" max="2147483647" step="1" data-meta-equipe value="'+Number(c.meta_equipe||0)+'" style="width:100%"><p class="small">Uma única meta para toda a equipe, sem divisão por consultor.</p></div>':'<div class="small" style="margin-top:10px">Sem meta: será exibido somente o realizado no período.</div>'}
+  <div style="margin-top:12px;max-width:400px"><label>Tipo de resultado</label><select data-field="tipo_regra" style="width:100%"><option value="cobertura" ${resultType(c)==='cobertura'?'selected':''}>Cobertura / quantidade de clientes</option><option value="volume" ${resultType(c)==='volume'?'selected':''}>Volume / quantidade vendida (caixas)</option></select><p class="small" style="margin-top:5px">${resultType(c)==='volume'?'Soma todas as caixas vendidas dos códigos ou marcas selecionados, mesmo para o mesmo cliente.':'Conta cada cliente uma única vez no período do incentivo.'}</p></div>
+  ${mode()==='individual'?'<div class="qiaTableWrap"><table class="qiaTable"><thead><tr><th>Consultor / Rota</th><th>Meta ('+unit(c)+')</th></tr></thead><tbody>'+state.consultores.map(x=>'<tr><td><b>'+E(x.rota)+'</b> - '+E(x.nome)+'</td><td><input type="number" min="0" step="1" data-meta-rota="'+E(x.rota)+'" value="'+Number(c.metas?.[x.rota]||0)+'"></td></tr>').join('')+'</tbody></table></div>':mode()==='equipe'?'<div style="margin-top:12px;max-width:400px"><label>Meta da equipe em '+unit(c)+' — '+E(c.nome||'categoria')+'</label><input type="number" min="0" max="2147483647" step="1" data-meta-equipe value="'+Number(c.meta_equipe||0)+'" style="width:100%"><p class="small">Uma única meta para toda a equipe, sem divisão por consultor.</p></div>':'<div class="small" style="margin-top:10px">Sem meta: será exibido somente o realizado no período.</div>'}
  </div>`).join('')+'<button type="button" class="qiaAddMore" id="qiaAddMore">+ ADICIONAR OUTRA CATEGORIA</button>';
  host.querySelectorAll('[data-qcat]').forEach(card=>{
   const i=Number(card.dataset.qcat),cat=draftCats[i];
   card.querySelectorAll('[data-field]').forEach(inp=>{
-   inp.oninput=()=>{cat[inp.dataset.field]=inp.value;if(inp.dataset.field==='tipo')renderCats()}
+   inp.oninput=()=>{cat[inp.dataset.field]=inp.value;if(inp.dataset.field==='tipo'||inp.dataset.field==='tipo_regra')renderCats()}
   });
   card.querySelectorAll('[data-meta-rota]').forEach(inp=>inp.oninput=()=>{cat.metas[inp.dataset.metaRota]=Number(inp.value||0)});
   const teamGoal=card.querySelector('[data-meta-equipe]');if(teamGoal)teamGoal.oninput=()=>{cat.meta_equipe=Number(teamGoal.value||0)};
@@ -82,7 +85,7 @@ function editCategory(incentivoId,catIndex){
 }
 function renderList(){
  const h=$('qiaList');if(!h)return;
- h.innerHTML=state.items.length?state.items.map(x=>'<div class="qiaItem"><div><b>'+E(x.nome)+'</b><div class="small">'+E(String(x.data_inicio).slice(0,10))+' até '+E(String(x.data_fim).slice(0,10))+' • '+(x.categorias||[]).length+' categoria(s) • '+E(modeLabel(x))+' • <span class="qiaBadge">'+(x.ativo?'ATIVO':'INATIVO')+'</span></div><div class="qiaSavedCats">'+(x.categorias||[]).map((c,i)=>'<button type="button" class="qiaSavedCat" data-edit-cat="'+x.id+':'+i+'">✏️ '+E(c.nome)+'</button>').join('')+'</div></div><div class="action"><button type="button" data-edit="'+x.id+'">EDITAR INCENTIVO</button><button type="button" data-del="'+x.id+'" class="qiaRemove">EXCLUIR INCENTIVO RÁPIDO</button></div></div>').join(''):'<div class="small">Nenhum incentivo rápido criado.</div>';
+ h.innerHTML=state.items.length?state.items.map(x=>'<div class="qiaItem"><div><b>'+E(x.nome)+'</b><div class="small">'+E(String(x.data_inicio).slice(0,10))+' até '+E(String(x.data_fim).slice(0,10))+' • '+(x.categorias||[]).length+' categoria(s) • '+E(modeLabel(x))+' • <span class="qiaBadge">'+(x.ativo?'ATIVO':'INATIVO')+'</span></div><div class="qiaSavedCats">'+(x.categorias||[]).map((c,i)=>'<button type="button" class="qiaSavedCat" data-edit-cat="'+x.id+':'+i+'">✏️ '+E(c.nome)+' • '+(resultType(c)==='volume'?'Volume':'Cobertura')+'</button>').join('')+'</div></div><div class="action"><button type="button" data-edit="'+x.id+'">EDITAR INCENTIVO</button><button type="button" data-del="'+x.id+'" class="qiaRemove">EXCLUIR INCENTIVO RÁPIDO</button></div></div>').join(''):'<div class="small">Nenhum incentivo rápido criado.</div>';
  h.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>edit(b.dataset.edit));h.querySelectorAll('[data-edit-cat]').forEach(b=>b.onclick=()=>{const [id,ix]=b.dataset.editCat.split(':');editCategory(id,ix)});h.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>del(b.dataset.del))
 }
 async function load(){
@@ -94,6 +97,7 @@ async function save(){
   const categorias=draftCats.map(c=>({
    nome:String(c.nome||'').trim(),
    tipo:c.tipo==='marca'?'marca':'codigo',
+   tipo_regra:resultType(c),
    valores:Array.isArray(c.valores)?c.valores.map(x=>String(x).trim()).filter(Boolean):[],
    meta_equipe:mode()==='equipe'?Number(c.meta_equipe||0):0,
    metas:mode()==='individual'?state.consultores.map(x=>({rota:x.rota,meta:Number(c.metas?.[x.rota]||0)})):[]
