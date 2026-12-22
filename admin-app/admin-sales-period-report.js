@@ -77,13 +77,13 @@ async function runPeriod(){
   const ids=selectedPeriodCats.length?selectedPeriodCats:(periodCfg?.categorias||[]).map(x=>Number(x.id));
   if(!ids.length)throw Error('Não há categorias disponíveis.');
   const j=await post('period_sales_report',{dates,category_ids:ids});
-  const cats=j.categorias||[],rows=j.rows||[],totals=j.daily_totals||[];
-  out.innerHTML='<div style="margin-top:14px"><h3 style="margin:0 0 4px">Resultado diário por consultor</h3><div class="small">Período: '+fmt(start)+' a '+fmt(end)+' • '+cats.length+' categoria(s)</div></div><div class="srTableWrap"><table class="srTable"><thead><tr><th>Data</th><th>Consultor / Rota</th>'+cats.map(c=>'<th>'+E(c.nome)+'</th>').join('')+'<th>Total</th></tr></thead><tbody>'+
+  const cats=j.categorias||[],rows=j.rows||[],totals=j.daily_totals||[];const hasVolume=cats.some(c=>c.tipo_regra==='volume'),allVolume=hasVolume&&cats.every(c=>c.tipo_regra==='volume'),mixedVolume=hasVolume&&!allVolume,qty=v=>new Intl.NumberFormat('pt-BR',{maximumFractionDigits:6}).format(Number(v||0)),value=(c,v)=>c.tipo_regra==='volume'?qty(v):Number(v||0),total=v=>mixedVolume?'—':allVolume?qty(v):Number(v||0);
+  out.innerHTML='<div style="margin-top:14px"><h3 style="margin:0 0 4px">Resultado diário por consultor</h3><div class="small">Período: '+fmt(start)+' a '+fmt(end)+' • '+cats.length+' categoria(s)</div></div><div class="srTableWrap"><table class="srTable"><thead><tr><th>Data</th><th>Consultor / Rota</th>'+cats.map(c=>'<th>'+E(c.nome)+(c.tipo_regra==='volume'?' (cx)':'')+'</th>').join('')+'<th>'+(allVolume?'Total (cx)':mixedVolume?'Total (unidades diferentes)':'Total')+'</th></tr></thead><tbody>'+
   j.dates.map(date=>{
     const dayRows=rows.filter(r=>r.date===date);
-    const body=dayRows.map(r=>'<tr><td>'+fmt(date)+'</td><td><b>'+E(r.nome)+'</b><br><small>'+E(r.rota)+'</small></td>'+cats.map(c=>'<td>'+Number(r.values?.[c.id]||0)+'</td>').join('')+'<td><b>'+Number(r.total||0)+'</b></td></tr>').join('');
+    const body=dayRows.map(r=>'<tr><td>'+fmt(date)+'</td><td><b>'+E(r.nome)+'</b><br><small>'+E(r.rota)+'</small></td>'+cats.map(c=>'<td>'+value(c,r.values?.[c.id])+'</td>').join('')+'<td><b>'+total(r.total)+'</b></td></tr>').join('');
     const t=totals.find(x=>x.date===date)||{};
-    return body+'<tr class="srDayTotal"><td>'+fmt(date)+'</td><td>TOTAL DO DIA</td>'+cats.map(c=>'<td>'+Number(t.values?.[c.id]||0)+'</td>').join('')+'<td>'+Number(t.total||0)+'</td></tr>'
+    return body+'<tr class="srDayTotal"><td>'+fmt(date)+'</td><td>TOTAL DO DIA</td>'+cats.map(c=>'<td>'+value(c,t.values?.[c.id])+'</td>').join('')+'<td>'+total(t.total)+'</td></tr>'
   }).join('')+'</tbody></table></div>';
   st.className='srStatus ok';st.textContent='Relatório gerado com sucesso.'
  }catch(e){st.className='srStatus bad';st.textContent=e.message}

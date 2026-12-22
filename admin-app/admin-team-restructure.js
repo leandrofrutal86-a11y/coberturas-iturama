@@ -4,7 +4,7 @@ const d=document,w=window;
 const $=(s,r=d)=>r.querySelector(s), $$=(s,r=d)=>[...r.querySelectorAll(s)];
 const E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
-const n=v=>Number(v||0);const money=v=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Math.trunc(Number(n(v).toFixed(9))*100+Math.sign(n(v))*1e-7)/100);const metric=(item,v)=>(String(item?.tipo_regra||'')==='faturamento'||/faturamento/i.test(item?.nome||''))?money(v):String(n(v));
+const n=v=>Number(v||0);const money=v=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Math.trunc(Number(n(v).toFixed(9))*100+Math.sign(n(v))*1e-7)/100);const metric=(item,v)=>String(item?.tipo_regra||'')==='volume'?new Intl.NumberFormat('pt-BR',{maximumFractionDigits:6}).format(n(v))+' cx':(String(item?.tipo_regra||'')==='faturamento'||/faturamento/i.test(item?.nome||''))?money(v):String(n(v));
 const ALLOWED=new Set(['visao da equipe','atualizar vendas','atualizar base de clientes','coberturas por dia','acoes vigentes','contratos','relatorios','premiacoes de incentivos']);
 
 let acvOfficialCache=null,acvOfficialPending=false,acvOfficialLast=0;

@@ -184,6 +184,7 @@ function syncAddressRoutes(){const sel=$('vfAddressRoute'),src=$('vfRota');if(!s
       const faltam=x.grupos.filter(g=>!g.vendido).map(g=>'Grupo '+g.grupo);
       return faltam.length?'Falta: '+faltam.join(', '):'Todos os grupos realizados';
     }
+    if(String(x?.tipo_regra||'')==='volume')return new Intl.NumberFormat('pt-BR',{maximumFractionDigits:6}).format(Number(x.quantidade||0))+' caixas vendidas';
     if(String(x?.tipo_regra||'')==='quantidade'){
       const q=Number(x.quantidade||0),m=Number(x.quantidade_minima||0);
       return x.realizado?'Quantidade atingida: '+q:'Falta '+Math.max(m-q,0)+' • atual '+q+'/'+m;

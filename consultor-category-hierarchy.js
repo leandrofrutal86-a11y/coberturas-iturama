@@ -44,7 +44,7 @@ function openGroup(g){
    const row=rows.find(x=>K(x.nome)===K(ch.nome));
    const original=[...document.querySelectorAll('#consultorModernHome .cmCat')].find(b=>K(b.dataset.cat)===K(ch.nome)&&!b.dataset.groupPrincipal);
    const img=original?.querySelector('img')?.getAttribute('src')||row?.imagem_card_url||'';
-   const meta=Number(row?.meta||0),real=Number(row?.realizado||0);
+   const v=x=>row?.tipo_regra==='volume'?new Intl.NumberFormat('pt-BR',{maximumFractionDigits:6}).format(Number(x||0))+' cx':Number(x||0),meta=v(row?.meta),real=v(row?.realizado);
    return '<button type="button" class="cmGroupChild" data-child="'+E(ch.nome)+'"><span class="cmChildImage">'+(img?'<img src="'+E(img)+'" alt="">':'<span class="fallback">🏆</span>')+'</span><span class="cmChildInfo"><b>'+E(ch.nome)+'</b><small><strong>Meta:</strong> '+meta+' <span style="opacity:.7">|</span> <strong>Real:</strong> '+real+'</small></span><span class="arr">›</span></button>'
  }).join('');
  o.innerHTML='<div class="cmGroupTop"><button type="button" class="cmGroupBack">← Voltar</button><div><div class="cmGroupTitle">'+E(g.nome)+'</div><small>Escolha uma categoria do incentivo</small></div></div><div class="cmGroupGrid">'+(children||'<p>Nenhuma categoria vinculada.</p>')+'</div>';
