@@ -75,7 +75,7 @@ async function refreshAdminData(force=false){
   if(!force&&now-lastRefresh<15000&&typeof dash!=='undefined'&&dash&&typeof config!=='undefined'&&config){publishDash(dash);return {dash,config}}
   refreshPromise=(async()=>{
     let c=null,d=null;
-    try{c=await robustPost({action:'admin_config',token});if(c)config=c}catch(e){console.warn('admin_config indisponível temporariamente',e)}
+    try{c=await robustPost({action:'admin_config',token});if(c){config=c;try{window.cmRenderCategoryList?.()}catch(e){console.warn('Lista de categorias',e)}}}catch(e){console.warn('admin_config indisponível temporariamente',e);try{window.cmCategoryLoadError?.()}catch{}}
     await new Promise(r=>setTimeout(r,80));
     try{
       d=await robustPost({action:'dashboard',token});
