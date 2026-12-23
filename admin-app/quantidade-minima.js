@@ -27,7 +27,7 @@ function installCategory(){
       </div>
     </div>`;
   const ex=q('cmExclude')?.parentElement||q('cmBuilder');
-  ex.parentElement.insertBefore(wrap,ex);if(q('cmResultType')?.value==='volume')wrap.style.display='none';
+  ex.parentElement.insertBefore(wrap,ex);if(/^volume(?:_|$)/.test(q('cmResultType')?.value||''))wrap.style.display='none';
   function syncSpecial(which){
     const useQty=q('cmUseQty').checked,useRep=q('cmUseRepurchase').checked;
     if(which==='qty'&&useQty)q('cmUseRepurchase').checked=false;
@@ -64,7 +64,7 @@ function installCategory(){
   };
   const oldSave=window.cmSaveCategory;
   window.cmSaveCategory=async function(){
-    const volume=q('cmResultType')?.value==='volume';
+    const volume=/^volume(?:_|$)/.test(q('cmResultType')?.value||'');
     const useQty=!volume&&q('cmUseQty').checked;
     const useRep=!volume&&q('cmUseRepurchase').checked;
     const min=Math.max(1,Number(q('cmQty').value||2));
